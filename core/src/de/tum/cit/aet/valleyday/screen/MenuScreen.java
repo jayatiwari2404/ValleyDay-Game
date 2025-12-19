@@ -17,7 +17,8 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 
 /**
  * The MenuScreen class is responsible for displaying the main menu of the game.
- * It extends the LibGDX Screen class and sets up the UI components for the menu.
+ * It extends the LibGDX Screen class and sets up the UI components for the
+ * menu.
  */
 public class MenuScreen implements Screen {
 
@@ -51,24 +52,43 @@ public class MenuScreen implements Screen {
                 game.goToGame(); // Change to the game screen when button is pressed
             }
         });
+
+        /** Create and add a button to load Map from user's files 
+        * When clicked, this button triggers the system's native file chooser 
+        * to allow the user to select a map file (.properties). 
+        * The selected file is then parsed and used to initialize the game world.
+        */
+        
+        TextButton loadMapButton = new TextButton("Load Map", game.getSkin());
+        table.add(loadMapButton).width(300).row();
+        loadMapButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                 // open the desktop file chooser
+                game.loadMapFromChooser(); 
+            }
+        });
     }
-    
+
     /**
      * The render method is called every frame to render the menu screen.
      * It clears the screen and draws the stage.
+     * 
      * @param deltaTime The time in seconds since the last render.
      */
     @Override
     public void render(float deltaTime) {
-        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death        ScreenUtils.clear(Color.BLACK);
+        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death
+                                                       // ScreenUtils.clear(Color.BLACK);
         ScreenUtils.clear(Color.BLACK);
         stage.act(frameTime); // Update the stage
         stage.draw(); // Draw the stage
     }
-    
+
     /**
      * Resize the stage when the screen is resized.
-     * @param width The new width of the screen.
+     * 
+     * @param width  The new width of the screen.
      * @param height The new height of the screen.
      */
     @Override
@@ -88,7 +108,8 @@ public class MenuScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
     }
 
-    // The following methods are part of the Screen interface but are not used in this screen.
+    // The following methods are part of the Screen interface but are not used in
+    // this screen.
     @Override
     public void pause() {
     }
@@ -100,4 +121,7 @@ public class MenuScreen implements Screen {
     @Override
     public void hide() {
     }
+
+    // hfeiufufffuhffwuffhnufhuenhfuefhuefheivnduhnefuehf eufefhfeujeoeuosjdc
+
 }

@@ -12,7 +12,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 public class Flowers implements Drawable {
     
     private final int x;
-    private final int y;
+    private final int y;    
     
     public Flowers(int x, int y) {
         this.x = x;

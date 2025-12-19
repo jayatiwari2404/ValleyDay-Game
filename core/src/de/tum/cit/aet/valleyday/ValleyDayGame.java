@@ -7,9 +7,17 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.MapLoader;
 import de.tum.cit.aet.valleyday.screen.GameScreen;
 import de.tum.cit.aet.valleyday.screen.MenuScreen;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
+
+import java.io.IOException;
+import java.util.Map;
+import com.badlogic.gdx.files.*;
+import de.tum.cit.aet.valleyday.map.Coordinate;
 
 /**
  * The ValleyDayGame class represents the core of the Valley Day game.
@@ -25,25 +33,29 @@ public class ValleyDayGame extends Game {
 
     /** The game's UI skin. This is used to style the game's UI elements. */
     private Skin skin;
-    
+
     /**
      * The file chooser for loading map files from the user's computer.
-     * This will give you access to a {@link com.badlogic.gdx.files.FileHandle} object,
-     * which you can use to read the contents of the map file as a String, and then parse it into a {@link GameMap}.
+     * This will give you access to a {@link com.badlogic.gdx.files.FileHandle}
+     * object,
+     * which you can use to read the contents of the map file as a String, and then
+     * parse it into a {@link GameMap}.
      */
     private final NativeFileChooser fileChooser;
-    
+
     /**
      * The map. This is where all the game objects are stored.
      * This is owned by {@link ValleyDayGame} and not by {@link GameScreen}
-     * because the map should not be destroyed if we temporarily switch to another screen.
+     * because the map should not be destroyed if we temporarily switch to another
+     * screen.
      */
     private GameMap map;
 
     /**
      * Constructor for ValleyDayGame.
      *
-     * @param fileChooser The file chooser for the game, typically used in desktop environment.
+     * @param fileChooser The file chooser for the game, typically used in desktop
+     *                    environment.
      */
     public ValleyDayGame(NativeFileChooser fileChooser) {
         this.fileChooser = fileChooser;
@@ -59,7 +71,9 @@ public class ValleyDayGame extends Game {
     public void create() {
         this.spriteBatch = new SpriteBatch(); // Create SpriteBatch for rendering
         this.skin = new Skin(Gdx.files.internal("skin/craftacular/craftacular-ui.json")); // Load UI skin
-        this.map = new GameMap(this); // Create a new game map (you should change this to load the map from a file instead)
+        this.map = new GameMap(this, new java.util.HashMap<>()); // Create a new game map (you should change this to
+                                                                 // load the map from a file
+        // instead)
         MusicTrack.BACKGROUND.play(); // Play some background music
         goToMenu(); // Navigate to the menu screen
     }
@@ -87,14 +101,15 @@ public class ValleyDayGame extends Game {
     public SpriteBatch getSpriteBatch() {
         return spriteBatch;
     }
-    
+
     /** Returns the current map, if there is one. */
     public GameMap getMap() {
         return map;
     }
-    
+
     /**
      * Switches to the given screen and disposes of the previous screen.
+     * 
      * @param screen the new screen
      */
     @Override
@@ -113,5 +128,68 @@ public class ValleyDayGame extends Game {
         getScreen().dispose(); // Dispose the current screen
         spriteBatch.dispose(); // Dispose the spriteBatch
         skin.dispose(); // Dispose the skin
+    }
+
+    // workplaceworkplaceworkplaceworkplaceworkplaceworkplaceworkplaceworkplaceworkplaceworkplace
+
+    /**
+     * Opens a native file chooser dialog to allow the user to select a map file.
+     * This method configures the file picker to start in the user's external
+     * On success: Parses the file via {@link MapLoader}, initializes a new
+     * {@link GameMap}, and transitions to the game screen.</li>
+     *  On cancellation: Logs the event without changing the current state
+     * On error: Logs the exception details to the application error log
+     */
+
+    public void loadMapFromChooser() {
+
+        // Here we are creating a configuration object for the filepicker settings
+        NativeFileChooserConfiguration settings = new NativeFileChooserConfiguration();
+
+        // Instructions for the users when the file picker opens
+        settings.title = "Select a Map file to load";
+
+        // Setting a starting directory
+        settings.directory = Gdx.files.absolute(Gdx.files.getExternalStoragePath());
+
+        // filter by the type of file(filetype)- text/plain is a filter any file that
+        // contains only basic characters
+        // without any special formatting. (eg : bold text or color)
+        settings.mimeFilter = "text/plain";
+
+        // set the starting directory for the file picker
+        fileChooser.chooseFile(settings, new NativeFileChooserCallback() {
+
+            // If file choosen successfully
+            @Override
+            public void onFileChosen(FileHandle file) {
+                try {
+
+                    // here we have initialised a map : parsedMap - initialised it with the return
+                    // value of our custome maploader method
+                    // from the MapLoader class
+                    Map<Coordinate, Integer> parsedMap = MapLoader.mapLoader(file);
+
+                    // here we have created a new GameMap with the data from parsedMap
+                    map = new GameMap(ValleyDayGame.this, parsedMap);
+                    goToGame();
+                } catch (IOException e) {
+                    Gdx.app.error("MapLoader", "failed to load maps : " + e.getMessage());
+                }
+            }
+
+            // If the user cancels the filechoosing operation
+            @Override
+            public void onCancellation() {
+                Gdx.app.log("filePicker", "Map file selection cancelled");
+            }
+
+            // If there is an error while choosing the file such as - INVALID FILE FORMAT
+            @Override
+            public void onError(Exception e) {
+                Gdx.app.error("filePicker", "Error occured : " + e.getMessage());
+            }
+        });
+
     }
 }

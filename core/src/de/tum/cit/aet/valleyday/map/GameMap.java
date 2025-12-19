@@ -7,6 +7,7 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Represents the game map.
@@ -15,7 +16,7 @@ import java.util.List;
 public class GameMap {
     
     // A static block is executed once when the class is referenced for the first time.
-    static {
+    static {        
         // Initialize the Box2D physics engine.
         com.badlogic.gdx.physics.box2d.Box2D.init();
     }
@@ -49,7 +50,7 @@ public class GameMap {
     
     private final Flowers[][] flowers;
     
-    public GameMap(ValleyDayGame game) {
+    public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
         // Create a player with initial position (1, 3)
