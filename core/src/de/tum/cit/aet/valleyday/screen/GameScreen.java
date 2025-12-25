@@ -8,16 +8,18 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
+
 import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.Flowers;
-import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.Grass;
+import de.tum.cit.aet.valleyday.texture.Drawable;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
  * It handles the game logic and rendering of the game elements.
  */
 public class GameScreen implements Screen {
+
     
     /**
      * The size of a grid cell in pixels.
@@ -104,11 +106,18 @@ public class GameScreen implements Screen {
         
         // Render everything in the map here, in order from lowest to highest (later things appear on top)
         // You may want to add a method to GameMap to return all the drawables in the correct order
-        for (Flowers flowers : map.getFlowers()) {
+        /*for (Flowers flowers : map.getFlowers()) {
             draw(spriteBatch, flowers);
         }
         draw(spriteBatch, map.getChest());
-        draw(spriteBatch, map.getPlayer());
+        draw(spriteBatch, map.getPlayer());*/
+
+
+        //Render Grass
+        for (Grass grass: map.getGrass()) {
+            draw(spriteBatch, grass);
+        }
+
         
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();

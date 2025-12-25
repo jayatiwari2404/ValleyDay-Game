@@ -12,5 +12,13 @@ public class Textures {
     public static final TextureRegion FLOWERS = SpriteSheet.BASIC_TILES.at(2, 5);
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
+
+    public static final TextureRegion FENCE = SpriteSheet.FANCE_GATE.at(1, 1);
+
+    public static final TextureRegion Debris = SpriteSheet.OBJECTS.at(2, 3);
+
+    public static final TextureRegion CHICKEN = SpriteSheet.FARM_THINGS.at(1, 1);
+
+    public static final TextureRegion GRASS = SpriteSheet.BASIC_TILES.at(9, 2);
     
 }

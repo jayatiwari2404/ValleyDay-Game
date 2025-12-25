@@ -1,10 +1,14 @@
 package de.tum.cit.aet.valleyday.map;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
+
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -19,7 +23,16 @@ public class Player implements Drawable {
     
     /** The Box2D hitbox of the player, used for position and collision detection. */
     private final Body hitbox;
+
+    //Constant Speed: 5
+    private final float speed = 5.0f;
+
+    //Stores the direction that the player character is currently facing;
+    //predefined at Down/South so the game starts with the player facing south.
+    private Vector2 facingDirection = new Vector2(0, -1);
     
+
+    //Constructor
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
     }
@@ -61,14 +74,52 @@ public class Player implements Drawable {
      * This doesn't actually move the player, but it tells the physics engine how the player should move next frame.
      * @param frameTime the time since the last frame.
      */
+
+    //change to reflect input; ifanvaengfnael;mfg;laegntilaengilae;gmangklaegnklae
+
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
         // Make the player move in a circle with radius 2 tiles
         // You can change this to make the player move differently, e.g. in response to user input.
         // See Gdx.input.isKeyPressed() for keyboard input
-        float xVelocity = (float) Math.sin(this.elapsedTime) * 2;
+        /*float xVelocity = (float) Math.sin(this.elapsedTime) * 2;
         float yVelocity = (float) Math.cos(this.elapsedTime) * 2;
-        this.hitbox.setLinearVelocity(xVelocity, yVelocity);
+        this.hitbox.setLinearVelocity(xVelocity, yVelocity);*/
+
+        /*Implement user control of Player: 
+            represent direction as a unit vector. Use this same variable
+            for both animations and physics math, and facing direction.
+            NORTH: (0, 1) 
+            SOUTH: (0, -1)
+            EAST: (1, 0)
+            WEST: (-1, 0)
+        */
+
+        /* using primitive floats instead of Vector objects optimizes the game as the
+        java garbage collector doesn't have to create, track, and clean up the Vector objects
+        60 times per second. */
+        float xVector = 0;
+        float yVector = 0;
+
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+            yVector = speed; 
+            this.facingDirection.set(0, 1);
+        }
+        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            yVector = -speed;
+            this.facingDirection.set(0, -1);
+        }
+        else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            xVector = speed;
+            this.facingDirection.set(1, 0);
+        }
+        else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            xVector = -speed;
+            this.facingDirection.set(-1, 0);
+        }
+
+        this.hitbox.setLinearVelocity(xVector, yVector);
+
     }
     
     @Override
@@ -88,4 +139,6 @@ public class Player implements Drawable {
         // The y-coordinate of the player is the y-coordinate of the hitbox (this can change every frame).
         return hitbox.getPosition().y;
     }
+
+    
 }

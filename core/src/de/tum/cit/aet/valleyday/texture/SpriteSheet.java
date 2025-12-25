@@ -18,7 +18,18 @@ public enum SpriteSheet {
     /** The character spritesheet, which has a grid size of 16x32. */
     CHARACTER("character.png", 16, 32),
     /** The basic tiles spritesheet, which has a grid size of 16x16. */
-    BASIC_TILES("basictiles.png", 16, 16);
+    BASIC_TILES("basictiles.png", 16, 16),
+
+    /**The spritesheet, for objects */
+    OBJECTS("objects.png", 16, 16),
+
+    /** Gate sprites */
+    FANCE_GATE("Fance_Gate.png", 16, 16), 
+
+    /* Animal and farming sprites (chickens) */
+    FARM_THINGS("farmthings.png", 16, 16);
+
+
     
     private final Texture spritesheet;
     private final int width;

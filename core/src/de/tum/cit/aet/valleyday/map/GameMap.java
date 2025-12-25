@@ -1,13 +1,16 @@
 package de.tum.cit.aet.valleyday.map;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.World;
-import de.tum.cit.aet.valleyday.ValleyDayGame;
-
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
+
+import de.tum.cit.aet.valleyday.ValleyDayGame;
 
 /**
  * Represents the game map.
@@ -46,12 +49,18 @@ public class GameMap {
     // Game objects
     private final Player player;
     
-    private final Chest chest;
+    //private final Chest chest;
     
-    private final Flowers[][] flowers;
+    //private final Flowers[][] flowers;
+
+    private final Grass[][] grass;
+
+    private final List<Fence> fences = new ArrayList<>();
+
+    private final List<Debris> debris = new ArrayList<>();
     
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
-        this.game = game;
+        /*this.game = game;
         this.world = new World(Vector2.Zero, true);
         // Create a player with initial position (1, 3)
         this.player = new Player(this.world, 1, 3);
@@ -63,6 +72,67 @@ public class GameMap {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
             }
+        }*/
+
+
+        //Generate a Map with the parsedMap hashMap from MapLoader class
+        this.game = game;
+        this.world = new World(Vector2.Zero, true);
+
+        Player tempPlayer = null;
+
+
+        /*Dynamic Map size calculator to populate the Map with grass tiles before placing the 
+        custom objects from parsedMap from the map files */
+        int xLargest = parsedMap.entrySet().stream()
+                                           .mapToInt(t -> t.getKey().getX())
+                                           .max()
+                                           .orElse(0);                      
+        int yLargest = parsedMap.entrySet().stream()
+                                           .mapToInt(t -> t.getKey().getY())
+                                           .max()
+                                           .orElse(0);
+        //increase size of array by 1 to minimise risk of ArrayIndexOutOfBoundsException.
+        this.grass = new Grass[xLargest + 1][yLargest + 1];
+
+        // Background Generation: Fill the world with a base layer of grass
+        for (int i = 0; i < xLargest; i++) {
+            for (int j = 0; j < yLargest; j++) {
+                this.grass[i][j] = new Grass(i, j);
+            }
+        } 
+
+        
+        //// Object Spawning: Iterate through parsed data to place specific custom tiles/Objects
+        for (Map.Entry<Coordinate, Integer> entry: parsedMap.entrySet()) {
+
+            Coordinate c = entry.getKey();
+            TileType type = TileType.fromValue(entry.getValue());
+            if (type == null) {
+                Gdx.app.error("MapLoader", "Skipping unknown tile ID: " + entry.getValue());
+                continue; // Move to the next tile instead of crashing
+            }
+
+            switch (type) {
+                case FENCE -> fences.add(new Fence(world, c.getX(), c.getY()));
+                case DEBRIS -> debris.add(new Debris(world, c.getX(), c.getY()));
+                case ENTRANCE -> tempPlayer = new Player(world, c.getX(), c.getY());
+                //implement these later
+                case WILDLIFE_VISITOR -> Gdx.app.debug("MAP_INIT", "Wildlife visitor placeholder at: " + c);
+                case EXIT -> Gdx.app.debug("MAP_INIT", "Exit gate placeholder at: " + c);
+                case FERTILIZER -> Gdx.app.debug("MAP_INIT", "Fertilizer placeholder at: " + c);
+                case WATERING_CAN -> Gdx.app.debug("MAP_INIT", "Watering Can placeholder at: " + c);
+                case SHOVEL -> Gdx.app.debug("MAP_INIT", "Shovel placeholder at: " + c);
+            }
+        }
+
+        // Safety: Fallback if the map file is missing an ENTRANCE (ID 2)
+        if (tempPlayer == null) {
+            Gdx.app.error("GameMap", "No Entrance found in map file! Spawning player at (0,0).");
+            this.player = new Player(this.world, 0, 0);
+        }
+        else {
+            this.player = tempPlayer;
         }
     }
     
@@ -93,14 +163,53 @@ public class GameMap {
     public Player getPlayer() {
         return player;
     }
+
+    public static float getTimeStep() {
+        return TIME_STEP;
+    }
+
+    public static int getVelocityIterations() {
+        return VELOCITY_ITERATIONS;
+    }
+
+    public static int getPositionIterations() {
+        return POSITION_ITERATIONS;
+    }
+
+    public float getPhysicsTime() {
+        return physicsTime;
+    }
+
+    public ValleyDayGame getGame() {
+        return game;
+    }
+
+    public World getWorld() {
+        return world;
+    }
+
+    //gets the grass 2d array as a collected list of Grass objects.
+    public List<Grass> getGrass() {
+        return Arrays.stream(grass)
+                     .flatMap(g -> Arrays.stream(g))
+                     .collect(Collectors.toList());
+    }
+
+    public List<Fence> getFences() {
+        return fences;
+    }
+
+    public List<Debris> getDebris() {
+        return debris;
+    }
     
-    /** Returns the chest on the map. */
+    /** Returns the chest on the map. 
     public Chest getChest() {
         return chest;
-    }
+    } */
     
-    /** Returns the flowers on the map. */
+    /** Returns the flowers on the map. 
     public List<Flowers> getFlowers() {
         return Arrays.stream(flowers).flatMap(Arrays::stream).toList();
-    }
+    } */
 }
