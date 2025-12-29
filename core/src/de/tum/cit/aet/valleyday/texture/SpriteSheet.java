@@ -27,7 +27,13 @@ public enum SpriteSheet {
     FANCE_GATE("Fance_Gate.png", 16, 16), 
 
     /* Animal and farming sprites (chickens) */
-    FARM_THINGS("farmthings.png", 16, 16);
+    FARM_THINGS("farmthings.png", 16, 16),
+
+    /*SpriteSheet for basics which consist of shovel and watering can */
+    BASICS("basics.png", 16, 16),
+
+    /*Spritesheet for all the crops */
+    CROPS("crops.png", 32, 32);
 
 
     
@@ -68,5 +74,15 @@ public enum SpriteSheet {
                 this.height
         );
     }
+
+    /*public TextureRegion at(int row, int column, int widthInCells, int heightInCells) {
+    return new TextureRegion(
+            spritesheet,
+            (column - 1) * this.width,
+            (row - 1) * this.height,
+            this.width * widthInCells,
+            this.height * heightInCells
+    );
+}*/
     
 }

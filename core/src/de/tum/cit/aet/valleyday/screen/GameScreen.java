@@ -12,7 +12,13 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Grass;
+import de.tum.cit.aet.valleyday.map.Shovel;
 import de.tum.cit.aet.valleyday.texture.Drawable;
+import de.tum.cit.aet.valleyday.map.Collectibles;
+import de.tum.cit.aet.valleyday.map.Debris;
+import de.tum.cit.aet.valleyday.map.Fence;
+import de.tum.cit.aet.valleyday.map.WildlifeVisitors;
+
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -53,7 +59,7 @@ public class GameScreen implements Screen {
         this.hud = new Hud(spriteBatch, game.getSkin().getFont("font"));
         // Create and configure the camera for the game view
         this.mapCamera = new OrthographicCamera();
-        this.mapCamera.setToOrtho(false);
+        //this.mapCamera.setToOrtho(false);
     }
     
     /**
@@ -92,8 +98,11 @@ public class GameScreen implements Screen {
      */
     private void updateCamera() {
         mapCamera.setToOrtho(false);
-        mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
-        mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
+        mapCamera.position.x = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
+        mapCamera.position.y = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
+
+        //mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
+        //mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
         mapCamera.update(); // This is necessary to apply the changes
     }
     
@@ -112,11 +121,27 @@ public class GameScreen implements Screen {
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());*/
 
-
+        //System.out.println("player render at : " + map.getPlayer().getX() + ", " + map.getPlayer().getY());
         //Render Grass
         for (Grass grass: map.getGrass()) {
             draw(spriteBatch, grass);
         }
+
+        for(Debris debris: map.getDebris()){
+            draw(spriteBatch, debris);
+        }
+        for (Fence fence: map.getFences()){
+            draw(spriteBatch, fence);
+        }
+        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
+            draw(spriteBatch, wildlifeVisitor);
+        }
+        draw (spriteBatch, map.getPlayer());
+
+        for(Collectibles collectible : map.getCollectibles()){
+            draw(spriteBatch, collectible);
+        }
+
 
         
         // Finish drawing, i.e. send the drawn items to the graphics card
@@ -148,7 +173,7 @@ public class GameScreen implements Screen {
      */
     @Override
     public void resize(int width, int height) {
-        mapCamera.setToOrtho(false);
+        //mapCamera.setToOrtho(false);
         hud.resize(width, height);
     }
 

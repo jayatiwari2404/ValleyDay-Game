@@ -8,7 +8,6 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
-
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -16,8 +15,11 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
  * Represents the player character in the game.
  * The player has a hitbox, so it can collide with other objects in the game.
  */
-public class Player implements Drawable {
+public class Player implements Drawable {   
     
+    //flag for "wants to remove Debris"
+    public boolean wantsToRemoveDebris = false;
+
     /** Total time elapsed since the game started. We use this for calculating the player movement and animating it. */
     private float elapsedTime;
     
@@ -30,7 +32,18 @@ public class Player implements Drawable {
     //Stores the direction that the player character is currently facing;
     //predefined at Down/South so the game starts with the player facing south.
     private Vector2 facingDirection = new Vector2(0, -1);
+
+    private float dKeyPressed = 0.0f;
+    private final float debrisRemovalTime = 1.0f;
     
+
+    public float getdKeyPressed() {
+        return dKeyPressed;
+    }
+
+    public float getDebrisRemovalTime() {
+        return debrisRemovalTime;
+    }
 
     //Constructor
     public Player(World world, float x, float y) {
@@ -77,6 +90,8 @@ public class Player implements Drawable {
 
     //change to reflect input; ifanvaengfnael;mfg;laegntilaengilae;gmangklaegnklae
 
+    //we need to pass the GameMap as a parameter 
+
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
         // Make the player move in a circle with radius 2 tiles
@@ -101,25 +116,49 @@ public class Player implements Drawable {
         float xVector = 0;
         float yVector = 0;
 
+
+        //handle movement
+        //north
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
             yVector = speed; 
-            this.facingDirection.set(0, 1);
+            this.facingDirection.set(0, 1); 
         }
+
+        //south
         else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             yVector = -speed;
             this.facingDirection.set(0, -1);
         }
+
+        //east
         else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             xVector = speed;
             this.facingDirection.set(1, 0);
         }
+
+        //west
         else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             xVector = -speed;
             this.facingDirection.set(-1, 0);
         }
 
+        //apply movement to the physics body
         this.hitbox.setLinearVelocity(xVector, yVector);
 
+         if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+            this.dKeyPressed += frameTime;
+
+            // Check if the key has been held long enough
+            if(this.dKeyPressed >= this.debrisRemovalTime){
+                this.wantsToRemoveDebris = true;
+                //reset time after removal of debris
+                this.dKeyPressed = 0.0f;
+            }
+        }
+        else{
+              // Reset timer when key is released
+                this.dKeyPressed = 0.0f;
+            }
     }
     
     @Override
@@ -140,5 +179,65 @@ public class Player implements Drawable {
         return hitbox.getPosition().y;
     }
 
+      /**
+     * Removes debris in front of the player and spawns any hidden collectibles.
+     * This method is called when the player has held the D key for 1 second.
+     * It checks the tile directly in front of the player (based on facing direction),
+     * removes any debris found there, and creates a collectible item if the debris contained one.
+     * 
+     * @param map The game map containing all debris and collectibles.
+     */
+    public void removeDebris(GameMap map){
+        //first calculate the tile in front of the player
+        float targetX = this.getX() + facingDirection.x;
+        float targetY = this.getY() + facingDirection.y;
+
+        //now that we have a target tile infront of the player we need to check 
+        //if the tile contains debris or not
+
+        Debris debrisToRemove = null;
+        for(Debris debris : map.getDebris()){
+
+            // Check if debris is within 0.5 tiles of the target position (but not exactly on it)
+            if ((Math.abs(debris.getX() - targetX) < 0.5f && Math.abs(debris.getX() - targetX) > 0) && 
+            (Math.abs(debris.getY() - targetY) < 0.5f && Math.abs(debris.getY() - targetY) > 0)){
+                debrisToRemove = debris;
+                break;
+            }
+        }
+
+        // If debris was found, remove it and spawn any hidden item
+        if(debrisToRemove != null){
+            map.getDebris().remove(debrisToRemove);
+
+            // Check if there was a hidden item inside
+            TileType hiddenItem = debrisToRemove.getHiddenItem();
+
+            // Destroy the debris physics body
+            debrisToRemove.destroy();
+            if(hiddenItem != null){
+
+                Collectibles collectible;
+
+                switch(hiddenItem){
+                    case FERTILIZER:
+                        collectible = new Fertilizer(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                        break;
+                    case SHOVEL:
+                        collectible = new Shovel(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                        break;
+                    case WATERING_CAN:
+                        collectible = new WateringCan(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                        break;
+                    default:
+                        return;
+                }
+
+                // Add the collectible to the map
+                map.getCollectibles().add(collectible);
+            }
+            
+        }
+    }
     
 }

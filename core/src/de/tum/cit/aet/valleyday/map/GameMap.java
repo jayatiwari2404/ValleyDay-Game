@@ -58,6 +58,10 @@ public class GameMap {
     private final List<Fence> fences = new ArrayList<>();
 
     private final List<Debris> debris = new ArrayList<>();
+
+    private final List<WildlifeVisitors> wildlife = new ArrayList<>();
+
+    private final List<Collectibles> collectibles = new ArrayList<>();
     
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         /*this.game = game;
@@ -93,7 +97,7 @@ public class GameMap {
                                            .max()
                                            .orElse(0);
         //increase size of array by 1 to minimise risk of ArrayIndexOutOfBoundsException.
-        this.grass = new Grass[xLargest + 1][yLargest + 1];
+        this.grass = new Grass[xLargest][yLargest];
 
         // Background Generation: Fill the world with a base layer of grass
         for (int i = 0; i < xLargest; i++) {
@@ -113,16 +117,27 @@ public class GameMap {
                 continue; // Move to the next tile instead of crashing
             }
 
+             // Create the appropriate game object based on tile type
             switch (type) {
                 case FENCE -> fences.add(new Fence(world, c.getX(), c.getY()));
                 case DEBRIS -> debris.add(new Debris(world, c.getX(), c.getY()));
                 case ENTRANCE -> tempPlayer = new Player(world, c.getX(), c.getY());
-                //implement these later
-                case WILDLIFE_VISITOR -> Gdx.app.debug("MAP_INIT", "Wildlife visitor placeholder at: " + c);
+                case WILDLIFE_VISITOR -> wildlife.add(new Chicken(world, c.getX(), c.getY()));
                 case EXIT -> Gdx.app.debug("MAP_INIT", "Exit gate placeholder at: " + c);
-                case FERTILIZER -> Gdx.app.debug("MAP_INIT", "Fertilizer placeholder at: " + c);
-                case WATERING_CAN -> Gdx.app.debug("MAP_INIT", "Watering Can placeholder at: " + c);
-                case SHOVEL -> Gdx.app.debug("MAP_INIT", "Shovel placeholder at: " + c);
+
+                // Create debris with hidden collectibles inside
+                case FERTILIZER -> {  
+                                debris.add(new Debris(world, c.getX(), c.getY()));
+                                debris.get(debris.size() -1).setHiddenItem(TileType.FERTILIZER);
+                                }
+                case WATERING_CAN -> {
+                                debris.add(new Debris(world, c.getX(), c.getY()));
+                                debris.get(debris.size() -1).setHiddenItem(TileType.WATERING_CAN);
+                                }
+                case SHOVEL -> {
+                                debris.add(new Debris(world, c.getX(), c.getY()));
+                                debris.get(debris.size() -1).setHiddenItem(TileType.SHOVEL);
+                                }
             }
         }
 
@@ -142,8 +157,17 @@ public class GameMap {
      * @param frameTime the time that has passed since the last update
      */
     public void tick(float frameTime) {
+        // Update player state (movement, animations, input handling)
         this.player.tick(frameTime);
+        
+        // Handle debris removal if the player has held the D key for 1 second
+        if(player.wantsToRemoveDebris == true){
+            this.getPlayer().removeDebris(this);
+            this.getPlayer().wantsToRemoveDebris = false;
+        }
+
         doPhysicsStep(frameTime);
+
     }
     
     /**
@@ -189,6 +213,12 @@ public class GameMap {
     }
 
     //gets the grass 2d array as a collected list of Grass objects.
+     /**
+     * Returns all grass tiles on the map as a flat list.
+     * Converts the 2D grass array into a single list for easier iteration.
+     * 
+     * @return A list of all grass tiles.
+     */
     public List<Grass> getGrass() {
         return Arrays.stream(grass)
                      .flatMap(g -> Arrays.stream(g))
@@ -202,6 +232,16 @@ public class GameMap {
     public List<Debris> getDebris() {
         return debris;
     }
+
+    public List<WildlifeVisitors> getWildlife() {
+        return wildlife;
+    }
+
+    public List<Collectibles> getCollectibles() {
+        return collectibles;
+    }
+
+    
     
     /** Returns the chest on the map. 
     public Chest getChest() {

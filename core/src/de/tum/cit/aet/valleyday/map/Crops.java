@@ -1,0 +1,138 @@
+package de.tum.cit.aet.valleyday.map;
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.World;
+import de.tum.cit.aet.valleyday.texture.Textures;
+
+/**
+ * Represents a crop that can be planted and grown in the game.
+ * Crops progress through different growth stages (SEED → SPROUT → MATURE →
+ * ROTTEN) over time.
+ * The player have to harvest crops before they rot.
+ */
+public class Crops extends GameObject {
+
+    /**
+     * The current growth state of the crop as an ENUM(SEED, SPROUT, MATURE, or
+     * ROTTEN).
+     */
+    private CropStates cropState;
+
+    /*
+     * Total time elapsed since the game started. We use this for calculating
+     * the time required in each cropgrowth phase and changing the harvest behavior
+     * and texture.
+     */
+    private float elapsedTime;
+
+    public CropStates getCropState() {
+        return cropState;
+    }
+
+    public void setCropState(CropStates cropState) {
+        this.cropState = cropState;
+    }
+
+    /**
+     * Constructor for a crop.
+     * Creates a new crop at the specified position, starting in the SEED state.
+     * 
+     * @param world The Box2D world to add the crop to.
+     * @param x     The X position of the crop in tile coordinates.
+     * @param y     The Y position of the crop in tile coordinates.
+     */
+    public Crops(World world, float x, float y) {
+        super(world, x, y);
+        this.cropState = CropStates.SEED;
+    }
+
+    /**
+     * Creates a Box2D body for the crop.
+     * The body is a static sensor that detects collisions without blocking
+     * movement.
+     * This allows the player to walk over crops and interact with them.
+     * 
+     * @param world  The Box2D world to add the body to.
+     * @param startX The initial X position in tile coordinates.
+     * @param startY The initial Y position in tile coordinates.
+     * @return The created physics body.
+     */
+    @Override
+    protected Body createHitbox(World world, float startX, float startY) {
+
+        // Create a body definition (blueprint for the physics body)
+        BodyDef bodyDef = new BodyDef();
+        bodyDef.type = BodyDef.BodyType.StaticBody;
+
+        bodyDef.position.set(startX, startY);
+
+        Body body = world.createBody(bodyDef);
+
+        PolygonShape polygon = new PolygonShape();
+
+        polygon.setAsBox(0.5f, 0.5f);
+
+        FixtureDef fixtureDef = new FixtureDef();
+        fixtureDef.shape = polygon;
+        fixtureDef.isSensor = true;
+
+        body.createFixture(fixtureDef);
+        polygon.dispose();
+
+        return body;
+
+    }
+
+    /**
+     * Each state of the crop has a different visual appearance.
+     * 
+     * @return The texture region for the current crop state.
+     */
+    @Override
+    public TextureRegion getCurrentAppearance() {
+
+        switch (this.cropState) {
+            case SEED:
+                return Textures.CROPS_SEED;
+            case SPROUT:
+                return Textures.CROPS_SPROUT;
+            case MATURE:
+                return Textures.CROPS_MATURE;
+            case ROTTEN:
+                return Textures.CROPS_ROTTEN;
+
+            default:
+                return null;
+
+        }
+    }
+
+    /**
+     * Updates the crop's growth state based on elapsed time.
+     * Growth stages and timings:
+     * - SEED → SPROUT: 10 seconds
+     * - SPROUT → MATURE: 10 seconds 
+     * - MATURE → ROTTEN: 60 seconds 
+     * 
+     * @param frameTime The time in seconds since the last frame.
+     */
+    @Override
+    public void tick(float frameTime) {
+        this.elapsedTime += frameTime;
+
+        if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SEED) {
+            this.setCropState(CropStates.SPROUT);
+            this.elapsedTime = 0;
+        } else if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SPROUT) {
+            this.setCropState(CropStates.MATURE);
+            this.elapsedTime = 0;
+        } else if (this.elapsedTime >= 60 && this.getCropState() == CropStates.MATURE) {
+            this.setCropState(CropStates.ROTTEN);
+        }
+    }
+
+}

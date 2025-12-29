@@ -1,3 +1,4 @@
+
 package de.tum.cit.aet.valleyday;
 
 import com.badlogic.gdx.Graphics;

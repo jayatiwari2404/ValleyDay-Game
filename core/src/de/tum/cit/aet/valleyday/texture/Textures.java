@@ -13,12 +13,26 @@ public class Textures {
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
 
-    public static final TextureRegion FENCE = SpriteSheet.FANCE_GATE.at(1, 1);
+    public static final TextureRegion FENCE = SpriteSheet.OBJECTS.at(1, 21);
 
-    public static final TextureRegion Debris = SpriteSheet.OBJECTS.at(2, 3);
+    public static final TextureRegion Debris = SpriteSheet.OBJECTS.at(14, 7);
 
     public static final TextureRegion CHICKEN = SpriteSheet.FARM_THINGS.at(1, 1);
 
-    public static final TextureRegion GRASS = SpriteSheet.BASIC_TILES.at(9, 2);
-    
+    public static final TextureRegion GRASS = SpriteSheet.BASIC_TILES.at(2, 4);
+
+    public static final TextureRegion SHOVEL = SpriteSheet.BASICS.at(2, 4); 
+
+    public static final TextureRegion FERTILIZER = SpriteSheet.FARM_THINGS.at(4, 4); 
+
+    public static final TextureRegion WATERINGCAN = SpriteSheet.BASICS.at(2, 7); 
+
+    public static final TextureRegion CROPS_SEED = SpriteSheet.CROPS.at(6, 12);
+
+    public static final TextureRegion CROPS_SPROUT = SpriteSheet.CROPS.at(7, 12);
+
+    public static final TextureRegion CROPS_MATURE = SpriteSheet.CROPS.at(9, 12);
+
+    public static final TextureRegion CROPS_ROTTEN= SpriteSheet.CROPS.at(10, 10);
+
 }
