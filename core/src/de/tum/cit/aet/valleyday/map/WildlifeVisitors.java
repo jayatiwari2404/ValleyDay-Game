@@ -25,7 +25,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
 
         if (this.movementTimer <= 0) {
             float weightage = MathUtils.random(0, 1);
-            if (weightage > 0.3) {
+            if (weightage > 0.2) {
                 float xVelocity = MathUtils.random(-1f, 1f);
                 float yVelocity = MathUtils.random(-1f, 1f);
 

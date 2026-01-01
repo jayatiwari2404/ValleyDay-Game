@@ -55,6 +55,8 @@ public class GameMap {
 
     private final Grass[][] grass;
 
+    private final List<GameObject> gameObjects = new ArrayList<>();
+
     private final List<Fence> fences = new ArrayList<>();
 
     private final List<Debris> debris = new ArrayList<>();
@@ -82,6 +84,9 @@ public class GameMap {
         //Generate a Map with the parsedMap hashMap from MapLoader class
         this.game = game;
         this.world = new World(Vector2.Zero, true);
+        
+        //register a CollisionDetector
+        this.world.setContactListener(new CollisionDetector());
 
         Player tempPlayer = null;
 
@@ -96,12 +101,14 @@ public class GameMap {
                                            .mapToInt(t -> t.getKey().getY())
                                            .max()
                                            .orElse(0);
-        //increase size of array by 1 to minimise risk of ArrayIndexOutOfBoundsException.
-        this.grass = new Grass[xLargest][yLargest];
+        //increase size of array by 1 to cover the extreme edges of the map.
+        this.grass = new Grass[xLargest + 1][yLargest + 1];
 
         // Background Generation: Fill the world with a base layer of grass
-        for (int i = 0; i < xLargest; i++) {
-            for (int j = 0; j < yLargest; j++) {
+
+
+        for (int i = 0; i <= xLargest; i++) {
+            for (int j = 0; j <= yLargest; j++) {
                 this.grass[i][j] = new Grass(i, j);
             }
         } 
@@ -159,15 +166,32 @@ public class GameMap {
     public void tick(float frameTime) {
         // Update player state (movement, animations, input handling)
         this.player.tick(frameTime);
+
+        //wildlife movement
+        for (WildlifeVisitors wildlifeVisitor: this.getWildlife()) {
+            wildlifeVisitor.tick(frameTime);
+        }
         
         // Handle debris removal if the player has held the D key for 1 second
-        if(player.wantsToRemoveDebris == true){
+        if(this.player.WantsToRemoveDebris() == true){
             this.getPlayer().removeDebris(this);
-            this.getPlayer().wantsToRemoveDebris = false;
+            this.getPlayer().setWantsToRemoveDebris(false);
         }
 
+        //Handle shooing of Wildlife visitors
+        if (this.player.WantsToShooWildlifeVisitor() == true) {
+            this.getPlayer().shoo(this);
+            this.getPlayer().setWantsToShooWildlifeVisitor(false);
+        }
+
+        this.getPlayer().removeCollectible(this);
         doPhysicsStep(frameTime);
 
+        //calls removeCollectible method to collect collectibles when collision is detected
+        /*call after doPhysicsStep to ensure that any collisions detected during the 
+        current frame's physics simulation are handled immediately before the next frame is rendered.
+        because box2d doesnt allow modification(such as removing objects) because it is locked during physics step */
+        //this.getPlayer().removeCollectible(this);
     }
     
     /**

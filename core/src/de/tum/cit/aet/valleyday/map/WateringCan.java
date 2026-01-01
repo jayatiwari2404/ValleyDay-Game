@@ -1,6 +1,7 @@
 package de.tum.cit.aet.valleyday.map;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.World;
+
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
@@ -24,7 +25,7 @@ public class WateringCan extends Collectibles{
     
     @Override
     public TextureRegion  getCurrentAppearance(){
-        return Textures.WATERINGCAN;
+        return Textures.WATERING_CAN;
     }
 
     @Override

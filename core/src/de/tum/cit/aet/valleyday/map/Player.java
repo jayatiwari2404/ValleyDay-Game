@@ -1,5 +1,7 @@
 package de.tum.cit.aet.valleyday.map;
 
+import java.util.Iterator;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -8,6 +10,7 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
+
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -18,7 +21,13 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
 public class Player implements Drawable {   
     
     //flag for "wants to remove Debris"
-    public boolean wantsToRemoveDebris = false;
+    private boolean wantsToRemoveDebris = false;
+
+    //flag for "wants to shoo wildlifeVisitor"
+    private boolean wantsToShooWildlifeVisitor = false;
+
+    //flag for if the player already has a shovel
+    private boolean hasShovel = false;
 
     /** Total time elapsed since the game started. We use this for calculating the player movement and animating it. */
     private float elapsedTime;
@@ -34,20 +43,28 @@ public class Player implements Drawable {
     private Vector2 facingDirection = new Vector2(0, -1);
 
     private float dKeyPressed = 0.0f;
-    private final float debrisRemovalTime = 1.0f;
-    
+
+
 
     public float getdKeyPressed() {
         return dKeyPressed;
     }
 
-    public float getDebrisRemovalTime() {
-        return debrisRemovalTime;
-    }
 
     //Constructor
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
+    }
+
+    //Time taken to remove debris: 1.0f seconds without shovel and 0.5f with shovel
+    public float getDebrisRemovalTime() {
+        //return this.hasShovel() ? 0.1f: 1.0f;
+        if (this.hasShovel == true) {
+            return 0.5f;
+        }
+        else {
+            return 1.0f;
+        }
     }
     
     /**
@@ -145,11 +162,11 @@ public class Player implements Drawable {
         //apply movement to the physics body
         this.hitbox.setLinearVelocity(xVector, yVector);
 
-         if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             this.dKeyPressed += frameTime;
 
             // Check if the key has been held long enough
-            if(this.dKeyPressed >= this.debrisRemovalTime){
+            if(this.dKeyPressed >= this.getDebrisRemovalTime()){
                 this.wantsToRemoveDebris = true;
                 //reset time after removal of debris
                 this.dKeyPressed = 0.0f;
@@ -159,6 +176,13 @@ public class Player implements Drawable {
               // Reset timer when key is released
                 this.dKeyPressed = 0.0f;
             }
+
+
+        //set wantsToShooWildlifeVisitor flag to true when player presses s key.
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) {
+            this.setWantsToShooWildlifeVisitor(true);
+        }
+
     }
     
     @Override
@@ -177,6 +201,37 @@ public class Player implements Drawable {
     public float getY() {
         // The y-coordinate of the player is the y-coordinate of the hitbox (this can change every frame).
         return hitbox.getPosition().y;
+    }
+
+
+    public void setdKeyPressed(float dKeyPressed) {
+        this.dKeyPressed = dKeyPressed;
+    }
+
+    public boolean WantsToRemoveDebris() {
+        return wantsToRemoveDebris;
+    }
+
+    public boolean WantsToShooWildlifeVisitor() {
+        return wantsToShooWildlifeVisitor;
+    }
+    
+      public void setWantsToRemoveDebris(boolean wantsToRemoveDebris) {
+        this.wantsToRemoveDebris = wantsToRemoveDebris;
+    }
+
+    public void setWantsToShooWildlifeVisitor(boolean wantsToShooWildlifeVisitor) {
+        this.wantsToShooWildlifeVisitor = wantsToShooWildlifeVisitor;
+    }
+
+    
+
+      public boolean hasShovel() {
+        return this.hasShovel;
+    }
+
+    public void setHasShovel(boolean hasShovel) {
+        this.hasShovel = hasShovel;
     }
 
       /**
@@ -215,9 +270,9 @@ public class Player implements Drawable {
 
             // Destroy the debris physics body
             debrisToRemove.destroy();
-            if(hiddenItem != null){
+            if(hiddenItem != null) {
 
-                Collectibles collectible;
+                Collectibles collectible = null;
 
                 switch(hiddenItem){
                     case FERTILIZER:
@@ -227,7 +282,7 @@ public class Player implements Drawable {
                         collectible = new Shovel(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
                         break;
                     case WATERING_CAN:
-                        collectible = new WateringCan(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                        collectible = new de.tum.cit.aet.valleyday.map.WateringCan(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
                         break;
                     default:
                         return;
@@ -239,5 +294,77 @@ public class Player implements Drawable {
             
         }
     }
+
+    public void shoo(GameMap map) {
+        //gets the target direction to aim in the direction the player is facing.
+        float targetX = this.getX() + facingDirection.x;
+        float targetY = this.getY() + facingDirection.y;
+
+        //declare wildlifevisitor to shoo
+        WildlifeVisitors shooedWildlifeVisitor = null;
+
+        //find wildlifevisitor in the direction of player within 1 tile.
+        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()) {
+            /*if ((Math.abs(wildlifeVisitor.getX() - targetX) >= 0.0f && (Math.abs(wildlifeVisitor.getX() - targetX) <= 0.5f)) &&
+                (Math.abs(wildlifeVisitor.getY() - targetY) >= 0.0f && Math.abs(wildlifeVisitor.getY() - targetY) <= 0.5f)) {
+                    shooedWildlifeVisitor = wildlifeVisitor;
+                }*/
+            
+            if ((Math.abs(targetX - wildlifeVisitor.getX()) >= 0.0f && (Math.abs(targetX - wildlifeVisitor.getX()) <= 1.0f)) &&
+                (Math.abs(targetY - wildlifeVisitor.getY()) >= 0.0f && (Math.abs(targetY - wildlifeVisitor.getY()) <= 1.0f))) {
+                    shooedWildlifeVisitor = wildlifeVisitor;
+                }
+        }
+
+        //remove the shooedwildlifevisitor from GameMap.
+        //destroy the shooedwildlifevisitor from GameScreen.
+        if (shooedWildlifeVisitor != null) {
+            map.getWildlife().remove(shooedWildlifeVisitor);
+            shooedWildlifeVisitor.destroy();
+        }
+    }
+
+    public void removeCollectible(GameMap map) {
+
+        //initialize iterator
+        Iterator<Collectibles> iterator = map.getCollectibles().iterator();
+
+        while (iterator.hasNext()) {
+            Collectibles collectible = iterator.next();
+        
+            if (collectible.isCollected()) {
+                //cannot use instanceof in switch statement
+                //if collectible is a shovel
+                if (collectible instanceof Shovel) {
+                    //if (this.hasShovel() != true) {
+                        //set hasShovel to true so that time to remove debris is halved.
+                        this.setHasShovel(true);
+                        Gdx.app.log("DEBUG", "Shovel logic executed. hasShovel is now: " + this.hasShovel);
+                        Gdx.app.log("PLAYER_UPGRADE", "Shovel collected! New time: " + this.getDebrisRemovalTime());                  
+                    //}
+                   
+                }
+
+                else if (collectible instanceof Fertilizer) {
+                    //advance CropState by 1 stage. eg(Seed -> Sprout)
+
+
+                }
+
+                else if (collectible instanceof WateringCan) {
+                    //Restore all rotten crops to mature and reset mature crop elapsedTimer to 0;
+
+                }
+
+                //remove from gameMap and destroy hitbox/body
+                iterator.remove();
+                collectible.destroy();
+            }
+
+            
+        }
+    }
+
     
+  
 }

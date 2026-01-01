@@ -1,10 +1,10 @@
 package de.tum.cit.aet.valleyday.map;
 
+import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
-import com.badlogic.gdx.physics.box2d.World;
-import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.World;
 
 /**
  * Abstract base class for all collectible items in the game.
@@ -14,6 +14,11 @@ import com.badlogic.gdx.physics.box2d.PolygonShape;
  * player walks over it.
  */
 public abstract class Collectibles extends GameObject {
+
+
+    //collected flag set to true when contact between player and collectible.
+    private boolean collected = false;
+
 
     /**
      * Constructor for a collectible item.
@@ -70,5 +75,13 @@ public abstract class Collectibles extends GameObject {
 
         return body;
 
+    }
+
+    public boolean isCollected() {
+        return collected;
+    }
+
+    public void setCollected(boolean collected) {
+        this.collected = collected;
     }
 }

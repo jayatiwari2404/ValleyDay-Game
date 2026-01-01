@@ -25,7 +25,7 @@ public class Textures {
 
     public static final TextureRegion FERTILIZER = SpriteSheet.FARM_THINGS.at(4, 4); 
 
-    public static final TextureRegion WATERINGCAN = SpriteSheet.BASICS.at(2, 7); 
+    public static final TextureRegion WATERING_CAN = SpriteSheet.BASICS.at(1, 1); 
 
     public static final TextureRegion CROPS_SEED = SpriteSheet.CROPS.at(6, 12);
 
