@@ -75,7 +75,7 @@ public class ValleyDayGame extends Game {
         this.map = new GameMap(this, new java.util.HashMap<>()); // Create a new game map (you should change this to
                                                                  // load the map from a file
         // instead)
-        MusicTrack.BACKGROUND.play(); // Play some background music
+        //MusicTrack.BACKGROUND.play(); // Play some background music
         goToMenu(); // Navigate to the menu screen
     }
 

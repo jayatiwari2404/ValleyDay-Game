@@ -64,6 +64,8 @@ public class GameMap {
     private final List<WildlifeVisitors> wildlife = new ArrayList<>();
 
     private final List<Collectibles> collectibles = new ArrayList<>();
+
+    private final List<Crops> crops = new ArrayList<>();
     
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         /*this.game = game;
@@ -126,24 +128,43 @@ public class GameMap {
 
              // Create the appropriate game object based on tile type
             switch (type) {
-                case FENCE -> fences.add(new Fence(world, c.getX(), c.getY()));
-                case DEBRIS -> debris.add(new Debris(world, c.getX(), c.getY()));
-                case ENTRANCE -> tempPlayer = new Player(world, c.getX(), c.getY());
-                case WILDLIFE_VISITOR -> wildlife.add(new Chicken(world, c.getX(), c.getY()));
+                case FENCE -> { 
+                    Fence fence = new Fence(world, c.getX(), c.getY());
+                    fences.add(fence);
+                    gameObjects.add(fence);
+                }
+                case DEBRIS -> {
+                    Debris d = new Debris(world, c.getX(), c.getY());
+                    debris.add(d);
+                    gameObjects.add(d);
+                }
+                case ENTRANCE -> {tempPlayer = new Player(world, c.getX(), c.getY());}
+                case WILDLIFE_VISITOR -> {
+                    WildlifeVisitors wildlifeVisitor = new Chicken(world, c.getX(), c.getY());
+                    wildlife.add(wildlifeVisitor);
+                    gameObjects.add(wildlifeVisitor);
+                }
                 case EXIT -> Gdx.app.debug("MAP_INIT", "Exit gate placeholder at: " + c);
 
                 // Create debris with hidden collectibles inside
                 case FERTILIZER -> {  
-                                debris.add(new Debris(world, c.getX(), c.getY()));
-                                debris.get(debris.size() -1).setHiddenItem(TileType.FERTILIZER);
+                                Debris d = new Debris(world, c.getX(), c.getY());
+                                d.setHiddenItem(TileType.FERTILIZER);
+                                debris.add(d);
+                                gameObjects.add(d);
                                 }
                 case WATERING_CAN -> {
-                                debris.add(new Debris(world, c.getX(), c.getY()));
-                                debris.get(debris.size() -1).setHiddenItem(TileType.WATERING_CAN);
+                                Debris d = new Debris(world, c.getX(), c.getY());
+                                d.setHiddenItem(TileType.WATERING_CAN);
+                                debris.add(d);
+                                gameObjects.add(d);
+                               
                                 }
                 case SHOVEL -> {
-                                debris.add(new Debris(world, c.getX(), c.getY()));
-                                debris.get(debris.size() -1).setHiddenItem(TileType.SHOVEL);
+                                Debris d = new Debris(world, c.getX(), c.getY());
+                                d.setHiddenItem(TileType.SHOVEL);
+                                debris.add(d);
+                                gameObjects.add(d);
                                 }
             }
         }
@@ -171,6 +192,11 @@ public class GameMap {
         for (WildlifeVisitors wildlifeVisitor: this.getWildlife()) {
             wildlifeVisitor.tick(frameTime);
         }
+
+        //crop growing
+        for (Crops crop: this.getCrops()) {
+            crop.tick(frameTime);
+        }
         
         // Handle debris removal if the player has held the D key for 1 second
         if(this.player.WantsToRemoveDebris() == true){
@@ -185,6 +211,11 @@ public class GameMap {
         }
 
         this.getPlayer().removeCollectible(this);
+
+        if (this.player.isWantsToPlantOrHarvestCrop() == true) {
+            this.player.harvestOrPlantCrop(this);
+            this.player.setWantsToPlantOrHarvestCrop(false);
+        }
         doPhysicsStep(frameTime);
 
         //calls removeCollectible method to collect collectibles when collision is detected
@@ -264,6 +295,15 @@ public class GameMap {
     public List<Collectibles> getCollectibles() {
         return collectibles;
     }
+
+    public List<GameObject> getGameObjects() {
+        return gameObjects;
+    }
+
+    public List<Crops> getCrops() {
+        return crops;
+    }
+    
 
     
     

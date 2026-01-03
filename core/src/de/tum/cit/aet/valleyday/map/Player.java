@@ -29,6 +29,9 @@ public class Player implements Drawable {
     //flag for if the player already has a shovel
     private boolean hasShovel = false;
 
+    //flag for "player wants to plant/harvest a crop"
+    private boolean wantsToPlantOrHarvestCrop = false;
+
     /** Total time elapsed since the game started. We use this for calculating the player movement and animating it. */
     private float elapsedTime;
     
@@ -183,6 +186,10 @@ public class Player implements Drawable {
             this.setWantsToShooWildlifeVisitor(true);
         }
 
+        //used IsKeyjustPressed to avoid replanting immedietely after harvesting a crop.
+        if (Gdx.input.isKeyJustPressed(Input.Keys.A)) {
+            this.setWantsToPlantOrHarvestCrop(true);
+        }
     }
     
     @Override
@@ -224,7 +231,15 @@ public class Player implements Drawable {
         this.wantsToShooWildlifeVisitor = wantsToShooWildlifeVisitor;
     }
 
-    
+      public boolean isWantsToPlantOrHarvestCrop() {
+        return wantsToPlantOrHarvestCrop;
+    }
+
+
+    public void setWantsToPlantOrHarvestCrop(boolean wantsToPlantOrHarvestCrop) {
+        this.wantsToPlantOrHarvestCrop = wantsToPlantOrHarvestCrop;
+    }
+
 
       public boolean hasShovel() {
         return this.hasShovel;
@@ -233,6 +248,12 @@ public class Player implements Drawable {
     public void setHasShovel(boolean hasShovel) {
         this.hasShovel = hasShovel;
     }
+    
+
+    public Vector2 getFacingDirection() {
+        return facingDirection;
+    }
+
 
       /**
      * Removes debris in front of the player and spawns any hidden collectibles.
@@ -264,6 +285,7 @@ public class Player implements Drawable {
         // If debris was found, remove it and spawn any hidden item
         if(debrisToRemove != null){
             map.getDebris().remove(debrisToRemove);
+            map.getGameObjects().remove(debrisToRemove);
 
             // Check if there was a hidden item inside
             TileType hiddenItem = debrisToRemove.getHiddenItem();
@@ -309,17 +331,56 @@ public class Player implements Drawable {
                 (Math.abs(wildlifeVisitor.getY() - targetY) >= 0.0f && Math.abs(wildlifeVisitor.getY() - targetY) <= 0.5f)) {
                     shooedWildlifeVisitor = wildlifeVisitor;
                 }*/
+
+            
             
             if ((Math.abs(targetX - wildlifeVisitor.getX()) >= 0.0f && (Math.abs(targetX - wildlifeVisitor.getX()) <= 1.0f)) &&
                 (Math.abs(targetY - wildlifeVisitor.getY()) >= 0.0f && (Math.abs(targetY - wildlifeVisitor.getY()) <= 1.0f))) {
                     shooedWildlifeVisitor = wildlifeVisitor;
                 }
+            
+        }
+
+        //flag to check if there's a debris or fence in between player and shooedWildlifeVisitor
+        boolean debrisExists = false;
+        
+        //distance bw player and wildlifeVisitor
+        float diffX;
+        float diffY;
+
+        //if shooedWildlifeVisitor found, than check for debris/fence in between player and visitor.
+        for (GameObject obj : map.getGameObjects()) {
+            if (shooedWildlifeVisitor != null) {
+                //distance bw player and wildlifeVisitor
+                diffX = Math.abs(shooedWildlifeVisitor.getX() - this.getX());
+                diffY = Math.abs(shooedWildlifeVisitor.getY() - this.getY());
+                
+                //
+                if ((obj instanceof Fence || obj instanceof Debris) /*&& diffX > Math.abs(obj.getX() - this.getX()) && diffY > Math.abs(obj.getY() - this.getY())*/) {
+                    //if direction is east or west
+                    if (this.getFacingDirection().x != 0 && diffX > Math.abs(obj.getX() - this.getX())) {
+                        //check if it has the same y (obj is in the same y direction)
+                        if (Math.abs(obj.getY() - this.getY()) < 0.5) {
+                            debrisExists = true; 
+                        }
+                    }
+                    //if directon is north or south
+                    else if (this.getFacingDirection().y != 0 && diffY > Math.abs(obj.getY() - this.getY())) {
+                        //check if it has the same x (obj is in the same x direction)
+                        if (Math.abs(obj.getX() - this.getX()) < 0.5) {
+                            debrisExists = true;
+                        }
+                    }
+                    //debrisExists = true;        
+                }
+            }
         }
 
         //remove the shooedwildlifevisitor from GameMap.
         //destroy the shooedwildlifevisitor from GameScreen.
-        if (shooedWildlifeVisitor != null) {
+        if (shooedWildlifeVisitor != null && debrisExists == false) {
             map.getWildlife().remove(shooedWildlifeVisitor);
+            map.getGameObjects().remove(shooedWildlifeVisitor);
             shooedWildlifeVisitor.destroy();
         }
     }
@@ -342,29 +403,123 @@ public class Player implements Drawable {
                         Gdx.app.log("DEBUG", "Shovel logic executed. hasShovel is now: " + this.hasShovel);
                         Gdx.app.log("PLAYER_UPGRADE", "Shovel collected! New time: " + this.getDebrisRemovalTime());                  
                     //}
-                   
                 }
 
                 else if (collectible instanceof Fertilizer) {
                     //advance CropState by 1 stage. eg(Seed -> Sprout)
-
-
+                    for (Crops crop: map.getCrops()) { 
+                        switch(crop.getCropState()) {
+                            case SEED :{
+                                crop.setCropState(CropStates.SPROUT);
+                                break;
+                            }
+                            case SPROUT : {
+                                crop.setCropState(CropStates.MATURE);
+                                break;
+                            }
+                        }
+                    }
                 }
 
                 else if (collectible instanceof WateringCan) {
                     //Restore all rotten crops to mature and reset mature crop elapsedTimer to 0;
-
+                    for(Crops crop: map.getCrops()) {
+                        if (crop.getCropState() == CropStates.ROTTEN) {
+                            crop.setCropState(CropStates.MATURE);
+                            crop.setElapsedTime(0);
+                        }
+                        else if (crop.getCropState() == CropStates.MATURE) {
+                            crop.setElapsedTime(0);
+                        }
+                    }
                 }
 
                 //remove from gameMap and destroy hitbox/body
                 iterator.remove();
                 collectible.destroy();
             }
-
-            
         }
     }
 
-    
+    public void harvestOrPlantCrop(GameMap map) {
+        //use Math.round() instead of int casting here to remove weird behaviour
+
+        //x and y of the player centered to the tile
+        int playerX = Math.round(this.getX());
+        int playerY = Math.round(this.getY());
+
+        int targetX =  Math.round(playerX + facingDirection.x);
+        int targetY =  Math.round(playerY + facingDirection.y);
+
+        GameObject found = null;
+
+        //search through gameObjects list to see if tile is empty or if an objects alr exists here
+        for (GameObject gameObject: map.getGameObjects()) {
+            if (gameObject.getX() == targetX && gameObject.getY() == targetY) {
+                found = gameObject;
+                break;
+            }
+        }
+
+        //check for harvest crop
+        if (found != null && found instanceof Crops) {
+                    //check if crop found at target coordinate is mature
+                    Crops cropFound = (Crops) found;
+                    if (cropFound.getCropState() == CropStates.MATURE) {
+                        //harvest procedure
+                        map.getGameObjects().remove(cropFound);
+                        map.getCrops().remove(cropFound);
+                        found.destroy();
+                        return;
+                        //implement quota
+                    }
+                }
+        //target tile is empty, we can plant a seed.
+        else if (found == null) {
+            Crops crop = new Crops(map.getWorld(), targetX, targetY);
+            map.getCrops().add(crop);
+            map.getGameObjects().add(crop);
+        }   
+    } 
+   // 1. Calculate the target tile by rounding the float coordinates
+    /*// Adding facingDirection moves the 'focus' one tile forward
+    int targetX = Math.round(this.getX() + facingDirection.x);
+    int targetY = Math.round(this.getY() + facingDirection.y);
+
+    GameObject occupant = null;
+
+    // 2. Search EVERY object to see if anything is on that specific tile
+    for (GameObject gameObject : map.getGameObjects()) {
+        // We round the object's position too, in case it's at 2.00001 or 1.9999
+        if (Math.round(gameObject.getX()) == targetX && Math.round(gameObject.getY()) == targetY) {
+            occupant = gameObject;
+            break; // Found something, no need to keep looking
+        }
+    }
+
+    // 3. Handle Harvest vs. Plant
+    if (occupant instanceof Crops crop) {
+        if (crop.getCropState() == CropStates.MATURE) {
+            map.getGameObjects().remove(crop);
+            map.getCrops().remove(crop);
+            crop.destroy();
+            Gdx.app.log("FARMING", "Harvested mature crop at " + targetX + ", " + targetY);
+        } else {
+            Gdx.app.log("FARMING", "Crop is still growing...");
+        }
+    } 
+    else if (occupant == null) {
+        // 4. Only plant if the tile was completely empty
+        Crops newCrop = new Crops(map.getWorld(), targetX, targetY);
+        map.getCrops().add(newCrop);
+        map.getGameObjects().add(newCrop);
+        Gdx.app.log("FARMING", "Planted new crop at " + targetX + ", " + targetY);
+    } 
+    else {
+        Gdx.app.log("FARMING", "Blocked by " + occupant.getClass().getSimpleName());
+    }
+}*/
+
+
   
 }

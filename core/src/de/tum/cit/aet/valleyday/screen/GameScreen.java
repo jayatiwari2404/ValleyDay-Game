@@ -15,6 +15,7 @@ import de.tum.cit.aet.valleyday.map.Grass;
 import de.tum.cit.aet.valleyday.map.Shovel;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.Collectibles;
+import de.tum.cit.aet.valleyday.map.Crops;
 import de.tum.cit.aet.valleyday.map.Debris;
 import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.WildlifeVisitors;
@@ -141,6 +142,9 @@ public class GameScreen implements Screen {
         for(Collectibles collectible : map.getCollectibles()){
             draw(spriteBatch, collectible);
         }
+        for (Crops crop: map.getCrops()) {
+            draw(spriteBatch, crop);
+        }
 
 
         
@@ -160,8 +164,11 @@ public class GameScreen implements Screen {
         float x = drawable.getX() * TILE_SIZE_PX * SCALE;
         float y = drawable.getY() * TILE_SIZE_PX * SCALE;
         // Additionally scale everything by the game scale
-        float width = texture.getRegionWidth() * SCALE;
-        float height = texture.getRegionHeight() * SCALE;
+        //float width = texture.getRegionWidth() * SCALE;
+        //float height = texture.getRegionHeight() * SCALE;
+        //texture.getRegionWidth() and texture.getRegionHeight() changed to 16 to force everything to render at standard 16x16 tile size.
+        float width = 16 * SCALE;
+        float height = 16 * SCALE;
         spriteBatch.draw(texture, x, y, width, height);
     }
     

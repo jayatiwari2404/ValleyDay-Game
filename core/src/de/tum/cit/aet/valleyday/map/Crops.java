@@ -37,6 +37,8 @@ public class Crops extends GameObject {
         this.cropState = cropState;
     }
 
+    
+
     /**
      * Constructor for a crop.
      * Creates a new crop at the specified position, starting in the SEED state.
@@ -133,6 +135,14 @@ public class Crops extends GameObject {
         } else if (this.elapsedTime >= 60 && this.getCropState() == CropStates.MATURE) {
             this.setCropState(CropStates.ROTTEN);
         }
+    }
+
+    public float getElapsedTime() {
+        return elapsedTime;
+    }
+
+    public void setElapsedTime(float elapsedTime) {
+        this.elapsedTime = elapsedTime;
     }
 
 }

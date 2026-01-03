@@ -13,26 +13,26 @@ public class Textures {
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
 
-    public static final TextureRegion FENCE = SpriteSheet.OBJECTS.at(1, 21);
+    public static final TextureRegion FENCE = SpriteSheet.OBJECTS.at(1, 21, 2, 2);
 
-    public static final TextureRegion Debris = SpriteSheet.OBJECTS.at(14, 7);
+    public static final TextureRegion Debris = SpriteSheet.OBJECTS.at(13, 13, 2, 2);
 
     public static final TextureRegion CHICKEN = SpriteSheet.FARM_THINGS.at(1, 1);
 
     public static final TextureRegion GRASS = SpriteSheet.BASIC_TILES.at(2, 4);
 
-    public static final TextureRegion SHOVEL = SpriteSheet.BASICS.at(2, 4); 
+    public static final TextureRegion SHOVEL = SpriteSheet.BASICS.at(2.2f, 7, 1, 2.35f); 
 
     public static final TextureRegion FERTILIZER = SpriteSheet.FARM_THINGS.at(4, 4); 
 
-    public static final TextureRegion WATERING_CAN = SpriteSheet.BASICS.at(1, 1); 
+    public static final TextureRegion WATERING_CAN = SpriteSheet.BASICS.at(2.2f, 12.8f, 1.1f, 1.3f); 
 
-    public static final TextureRegion CROPS_SEED = SpriteSheet.CROPS.at(6, 12);
+    public static final TextureRegion CROPS_SEED = SpriteSheet.CROPS.at(2.25f, 1, 1, 1);
 
-    public static final TextureRegion CROPS_SPROUT = SpriteSheet.CROPS.at(7, 12);
+    public static final TextureRegion CROPS_SPROUT = SpriteSheet.CROPS.at(6, 1);
 
-    public static final TextureRegion CROPS_MATURE = SpriteSheet.CROPS.at(9, 12);
+    public static final TextureRegion CROPS_MATURE = SpriteSheet.CROPS.at(8, 1);
 
-    public static final TextureRegion CROPS_ROTTEN= SpriteSheet.CROPS.at(10, 10);
+    public static final TextureRegion CROPS_ROTTEN= SpriteSheet.CROPS.at(10, 1);
 
 }

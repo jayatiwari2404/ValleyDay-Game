@@ -53,6 +53,8 @@ public enum SpriteSheet {
         this.width = width;
         this.height = height;
     }
+
+    
     
     /**
      * Returns the TextureRegion at the specified row and column (1-based coordinates)
@@ -75,14 +77,19 @@ public enum SpriteSheet {
         );
     }
 
-    /*public TextureRegion at(int row, int column, int widthInCells, int heightInCells) {
+    public TextureRegion at(float row, float column, float widthInCells, float heightInCells) {
     return new TextureRegion(
             spritesheet,
-            (column - 1) * this.width,
+            /*(column - 1) * this.width,
             (row - 1) * this.height,
             this.width * widthInCells,
-            this.height * heightInCells
+            this.height * heightInCells*/
+            //changed to allow non int proportions of a png to be taken as TextureRegion (eg: watering can)
+            Math.round((column - 1) * this.width),
+            Math.round((row - 1) * this.height),
+            Math.round(this.width * widthInCells),
+            Math.round(this.height * heightInCells)
     );
-}*/
+}
     
 }
