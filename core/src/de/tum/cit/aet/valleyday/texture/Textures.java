@@ -35,4 +35,5 @@ public class Textures {
 
     public static final TextureRegion CROPS_ROTTEN= SpriteSheet.CROPS.at(10, 1);
 
+    public static final TextureRegion EXIT = SpriteSheet.FARM_THINGS.at(5, 5, 2, 2);
 }

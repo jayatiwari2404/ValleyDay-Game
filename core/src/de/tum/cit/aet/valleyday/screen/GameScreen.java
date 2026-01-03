@@ -139,12 +139,18 @@ public class GameScreen implements Screen {
         }
         draw (spriteBatch, map.getPlayer());
 
+        //null check : because exit will only exits after we clear the debris on it 
+        if(map.getExit() != null){
+        draw (spriteBatch, map.getExit());
+        }
+
         for(Collectibles collectible : map.getCollectibles()){
             draw(spriteBatch, collectible);
         }
         for (Crops crop: map.getCrops()) {
             draw(spriteBatch, crop);
         }
+
 
 
         

@@ -36,6 +36,32 @@ public class CollisionDetector implements ContactListener {
                 ((Collectibles) objectA).setCollected(true);
             }
         }
+
+        //check if there is contact between wildlife and mature crop
+        if (objectA instanceof Crops && objectB instanceof WildlifeVisitors){
+            Crops crop = (Crops) objectA;
+            if(crop.getCropState() == CropStates.MATURE){
+                crop.setDestroyCrop(true);    
+            }
+        }
+
+        else if (objectB instanceof Crops && objectA instanceof WildlifeVisitors){
+            Crops crop = (Crops) objectB;
+            if(crop.getCropState() == CropStates.MATURE){
+                crop.setDestroyCrop(true);    
+            }
+        }
+
+        //when player gets in contact with any wildlife Visitor
+
+        if(objectA instanceof Player && objectB instanceof WildlifeVisitors){
+            ((Player) objectA).setWildlifeTouchesPlayer(true);
+
+        }
+        else if (objectB instanceof Player && objectA instanceof WildlifeVisitors){
+            ((Player) objectB).setWildlifeTouchesPlayer(true);
+
+        }
     }
 
     //necessary to add since part of interface

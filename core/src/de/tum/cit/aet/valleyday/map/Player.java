@@ -32,6 +32,12 @@ public class Player implements Drawable {
     //flag for "player wants to plant/harvest a crop"
     private boolean wantsToPlantOrHarvestCrop = false;
 
+    //flag for "player has been touched by a wildlife visitor"
+    private boolean wildlifeTouchesPlayer = false;
+
+    //flag for "ran out of time" 
+    private boolean ranOutOfTime = false;
+
     /** Total time elapsed since the game started. We use this for calculating the player movement and animating it. */
     private float elapsedTime;
     
@@ -254,6 +260,25 @@ public class Player implements Drawable {
         return facingDirection;
     }
 
+        public boolean isWildlifeTouchesPlayer() {
+        return wildlifeTouchesPlayer;
+    }
+
+
+    public void setWildlifeTouchesPlayer(boolean wildlifeTouchesPlayer) {
+        this.wildlifeTouchesPlayer = wildlifeTouchesPlayer;
+    }
+
+
+    public boolean isRanOutOfTime() {
+        return ranOutOfTime;
+    }
+
+
+    public void setRanOutOfTime(boolean ranOutOfTime) {
+        this.ranOutOfTime = ranOutOfTime;
+    }
+
 
       /**
      * Removes debris in front of the player and spawns any hidden collectibles.
@@ -295,6 +320,7 @@ public class Player implements Drawable {
             if(hiddenItem != null) {
 
                 Collectibles collectible = null;
+                Exit exit = null;
 
                 switch(hiddenItem){
                     case FERTILIZER:
@@ -306,12 +332,22 @@ public class Player implements Drawable {
                     case WATERING_CAN:
                         collectible = new de.tum.cit.aet.valleyday.map.WateringCan(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
                         break;
+                    case EXIT:
+                        exit = new Exit(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                        break;
                     default:
                         return;
                 }
 
                 // Add the collectible to the map
-                map.getCollectibles().add(collectible);
+                if(collectible != null){
+                    map.getCollectibles().add(collectible);
+                }
+                if(exit != null){
+                    map.setExit(exit);
+                    map.getGameObjects().add(exit);
+                }
+    
             }
             
         }

@@ -22,22 +22,14 @@ public class Crops extends GameObject {
      */
     private CropStates cropState;
 
+    private boolean destroyCrop = false;
+
     /*
      * Total time elapsed since the game started. We use this for calculating
      * the time required in each cropgrowth phase and changing the harvest behavior
      * and texture.
      */
     private float elapsedTime;
-
-    public CropStates getCropState() {
-        return cropState;
-    }
-
-    public void setCropState(CropStates cropState) {
-        this.cropState = cropState;
-    }
-
-    
 
     /**
      * Constructor for a crop.
@@ -145,4 +137,19 @@ public class Crops extends GameObject {
         this.elapsedTime = elapsedTime;
     }
 
+    public boolean isDestroyCrop() {
+        return destroyCrop;
+    }
+
+    public void setDestroyCrop(boolean destroyCrop) {
+        this.destroyCrop = destroyCrop;
+    }
+
+        public CropStates getCropState() {
+        return cropState;
+    }
+
+    public void setCropState(CropStates cropState) {
+        this.cropState = cropState;
+    }
 }
