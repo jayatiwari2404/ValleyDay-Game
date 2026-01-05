@@ -33,7 +33,10 @@ public enum SpriteSheet {
     BASICS("basics.png", 16, 16),
 
     /*Spritesheet for all the crops */
-    CROPS("crops.png", 32, 32);
+    CROPS("crops.png", 32, 32),
+
+    /*Spritesheet for all exit locked and unlocked */
+    DOOR("Door.png", 16, 16);
 
 
     

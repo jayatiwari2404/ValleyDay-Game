@@ -282,6 +282,23 @@ public class GameMap {
             game.goToGameLostScreen();
         }
 
+        //check if player has fullfilled harvest quota, than unlock exit.
+        if (player.getNumOfCropsHarvested() >= player.getHarvestQuota()) {
+            if (exit != null) {
+                exit.setUnlocked(true);
+            }
+        }
+
+        //if collision detector detects collision between player and exit after it has been unlocked
+        if (player.isHasWonTheGame()) {
+            game.goToGameWonScreen();
+        }
+
+        //GameLost screen if player ran out of time
+        if (player.isRanOutOfTime()) {
+            game.goToGameLostScreen();
+        }
+
         doPhysicsStep(frameTime);
 
         // calls removeCollectible method to collect collectibles when collision is

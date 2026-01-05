@@ -44,7 +44,6 @@ public class CollisionDetector implements ContactListener {
                 crop.setDestroyCrop(true);    
             }
         }
-
         else if (objectB instanceof Crops && objectA instanceof WildlifeVisitors){
             Crops crop = (Crops) objectB;
             if(crop.getCropState() == CropStates.MATURE){
@@ -53,7 +52,6 @@ public class CollisionDetector implements ContactListener {
         }
 
         //when player gets in contact with any wildlife Visitor
-
         if(objectA instanceof Player && objectB instanceof WildlifeVisitors){
             ((Player) objectA).setWildlifeTouchesPlayer(true);
 
@@ -62,6 +60,23 @@ public class CollisionDetector implements ContactListener {
             ((Player) objectB).setWildlifeTouchesPlayer(true);
 
         }
+
+        /*when exit is unlocked, than player has won the game. to detect this, we use collision detector to 
+        detect when player enters exit's hitbox after finishing the harvest quota*/
+        if (objectA instanceof Player && objectB instanceof Exit) {
+            //check if quota fullfilled, meaning exit has been unlocked
+            if (((Exit) (objectB)).isUnlocked()) {
+                ((Player)(objectA)).setHasWonTheGame(true);
+            }
+        }
+        //not sure if necessary since player will always be the one initiating collision with exit hitbox
+        if (objectB instanceof Player && objectA instanceof Exit) {
+            //check if quota fullfilled, meaning exit has been unlocked
+            if (((Exit) (objectA)).isUnlocked()) {
+                ((Player)(objectB)).setHasWonTheGame(true);
+            }
+        }
+
     }
 
     //necessary to add since part of interface

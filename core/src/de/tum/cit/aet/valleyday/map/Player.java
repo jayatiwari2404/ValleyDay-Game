@@ -38,6 +38,21 @@ public class Player implements Drawable {
     //flag for "ran out of time" 
     private boolean ranOutOfTime = false;
 
+    //flag for "player has won the game"
+    private boolean hasWonTheGame = false;
+
+    //flag for "timeOver"
+    private boolean timeOver = false;
+
+    //time until sunset
+    private float sunsetCountdown = 10;
+
+    //Harvest quota;
+    private final int harvestQuota = 2;
+
+    //number of crops harvested
+    private int numOfCropsHarvested = 0;
+
     /** Total time elapsed since the game started. We use this for calculating the player movement and animating it. */
     private float elapsedTime;
     
@@ -181,7 +196,7 @@ public class Player implements Drawable {
                 this.dKeyPressed = 0.0f;
             }
         }
-        else{
+        else {
               // Reset timer when key is released
                 this.dKeyPressed = 0.0f;
             }
@@ -196,12 +211,37 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyJustPressed(Input.Keys.A)) {
             this.setWantsToPlantOrHarvestCrop(true);
         }
+
+        //check if elapsed time less than sunsetCountdown
+        if (this.elapsedTime >= this.sunsetCountdown) {
+            this.setRanOutOfTime(true);
+        }
     }
     
     @Override
     public TextureRegion getCurrentAppearance() {
         // Get the frame of the walk down animation that corresponds to the current time.
-        return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+        //south
+        if (this.getFacingDirection().x == 0 && this.getFacingDirection().y == -1) {
+            return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+        }
+        //north
+        else if (this.getFacingDirection().x == 0 && this.getFacingDirection().y == 1) {
+            return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
+        }
+        //east
+        else if (this.getFacingDirection().x == 1 && this.getFacingDirection().y == 0) {
+            return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);
+        }
+        //west
+        else if (this.getFacingDirection().x == -1 && this.getFacingDirection().y == 0) {
+            return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
+        }
+        else {
+            return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+        }
+
+
     }
     
     @Override
@@ -229,7 +269,7 @@ public class Player implements Drawable {
         return wantsToShooWildlifeVisitor;
     }
     
-      public void setWantsToRemoveDebris(boolean wantsToRemoveDebris) {
+    public void setWantsToRemoveDebris(boolean wantsToRemoveDebris) {
         this.wantsToRemoveDebris = wantsToRemoveDebris;
     }
 
@@ -247,7 +287,7 @@ public class Player implements Drawable {
     }
 
 
-      public boolean hasShovel() {
+    public boolean hasShovel() {
         return this.hasShovel;
     }
 
@@ -260,7 +300,7 @@ public class Player implements Drawable {
         return facingDirection;
     }
 
-        public boolean isWildlifeTouchesPlayer() {
+    public boolean isWildlifeTouchesPlayer() {
         return wildlifeTouchesPlayer;
     }
 
@@ -277,6 +317,47 @@ public class Player implements Drawable {
 
     public void setRanOutOfTime(boolean ranOutOfTime) {
         this.ranOutOfTime = ranOutOfTime;
+    }
+
+      public int getHarvestQuota() {
+        return harvestQuota;
+    }
+
+    public int getNumOfCropsHarvested() {
+        return numOfCropsHarvested;
+    }
+
+
+    public void setNumOfCropsHarvested(int numOfCropsHarvested) {
+        this.numOfCropsHarvested = numOfCropsHarvested;
+    }
+    
+    public boolean isHasWonTheGame() {
+        return hasWonTheGame;
+    }
+
+    public void setHasWonTheGame(boolean hasWonTheGame) {
+        this.hasWonTheGame = hasWonTheGame;
+    }
+
+
+    public boolean isTimeOver() {
+        return timeOver;
+    }
+
+
+    public void setTimeOver(boolean timeOver) {
+        this.timeOver = timeOver;
+    }
+
+
+    public float getSunsetCountdown() {
+        return sunsetCountdown;
+    }
+
+
+    public void setSunsetCountdown(float sunsetCountdown) {
+        this.sunsetCountdown = sunsetCountdown;
     }
 
 
@@ -506,6 +587,7 @@ public class Player implements Drawable {
                         map.getGameObjects().remove(cropFound);
                         map.getCrops().remove(cropFound);
                         found.destroy();
+                        numOfCropsHarvested++;
                         return;
                         //implement quota
                     }

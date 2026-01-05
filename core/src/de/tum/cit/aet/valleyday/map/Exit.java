@@ -11,6 +11,8 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
 public class Exit extends GameObject {
 
+    private boolean unlocked = false;
+
     public Exit(World world, float x, float y){
         super(world, x, y);
     }
@@ -49,8 +51,23 @@ public class Exit extends GameObject {
     @Override
     
     public TextureRegion getCurrentAppearance(){
-        return Textures.EXIT;
+        if (!this.isUnlocked()) {
+            return Textures.EXIT_LOCKED;
+        }
+        else {
+            return Textures.EXIT_UNLOCKED;
+        }
 
+    }
+
+    public boolean isUnlocked() {
+        return unlocked;
+    }
+
+    public void setUnlocked(boolean unlocked) {
+        this.unlocked = unlocked;
     };
+
+    
 
 }

@@ -16,6 +16,7 @@ import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.MapLoader;
 import de.tum.cit.aet.valleyday.screen.GameLostScreen;
 import de.tum.cit.aet.valleyday.screen.GameScreen;
+import de.tum.cit.aet.valleyday.screen.GameWonScreen;
 import de.tum.cit.aet.valleyday.screen.MenuScreen;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
@@ -99,6 +100,11 @@ public class ValleyDayGame extends Game {
         this.setScreen(new GameLostScreen(this));
     }
 
+    //Switches to GameWon screen
+    public void goToGameWonScreen(){
+        this.setScreen(new GameWonScreen(this));
+    }
+
     /** Returns the skin for UI elements. */
     public Skin getSkin() {
         return skin;
@@ -162,7 +168,7 @@ public class ValleyDayGame extends Game {
         // filter by the type of file(filetype)- text/plain is a filter any file that
         // contains only basic characters
         // without any special formatting. (eg : bold text or color)
-        settings.mimeFilter = "text/plain";
+        settings.mimeFilter = null;
 
         // set the starting directory for the file picker
         fileChooser.chooseFile(settings, new NativeFileChooserCallback() {

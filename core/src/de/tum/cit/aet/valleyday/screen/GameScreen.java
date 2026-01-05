@@ -141,7 +141,7 @@ public class GameScreen implements Screen {
 
         //null check : because exit will only exits after we clear the debris on it 
         if(map.getExit() != null){
-        draw (spriteBatch, map.getExit());
+            draw (spriteBatch, map.getExit());
         }
 
         for(Collectibles collectible : map.getCollectibles()){
