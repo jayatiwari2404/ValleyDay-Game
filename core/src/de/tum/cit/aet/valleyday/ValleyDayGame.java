@@ -10,7 +10,6 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
-import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Coordinate;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.MapLoader;
@@ -168,7 +167,7 @@ public class ValleyDayGame extends Game {
         // filter by the type of file(filetype)- text/plain is a filter any file that
         // contains only basic characters
         // without any special formatting. (eg : bold text or color)
-        settings.mimeFilter = "text/plain";
+        settings.mimeFilter = null;
 
         // set the starting directory for the file picker
         fileChooser.chooseFile(settings, new NativeFileChooserCallback() {

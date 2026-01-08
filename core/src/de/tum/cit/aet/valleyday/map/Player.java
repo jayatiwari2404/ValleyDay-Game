@@ -4,6 +4,7 @@ import java.util.Iterator;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
+import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
  * Represents the player character in the game.
@@ -72,6 +74,13 @@ public class Player implements Drawable {
 
     // Constant Speed: 5
     private final float speed = 5.0f;
+
+    // is stationary flag
+    private boolean stationary = true;
+
+    //timers for stable shoo animation
+    private float shooTimer = 0.0f;
+    private static final float SHOO_DURATION = 0.5f;
 
     // Stores the direction that the player character is currently facing;
     // predefined at Down/South so the game starts with the player facing south.
@@ -203,6 +212,13 @@ public class Player implements Drawable {
             this.facingDirection.set(-1, 0);
         }
 
+        if (xVector == 0 && yVector == 0) {
+            setStationary(true);
+        }
+        else {
+            setStationary(false);
+        }
+
         // apply movement to the physics body
         this.hitbox.setLinearVelocity(xVector, yVector);
 
@@ -220,13 +236,20 @@ public class Player implements Drawable {
             this.dKeyPressed = 0.0f;
         }
 
-        // set wantsToShooWildlifeVisitor flag to true when player presses s key.
+        /*  set wantsToShooWildlifeVisitor flag to true when player presses s key. 
+            set shooTimer equals to Shoo_duration so that shooing animation is not overrided before it completes 
+        */
+        if (this.shooTimer > 0) {
+            this.shooTimer -= frameTime;
+        }
         if (Gdx.input.isKeyPressed(Input.Keys.S)) {
+            this.shooTimer = SHOO_DURATION;
             this.setWantsToShooWildlifeVisitor(true);
         }
 
-        // used IsKeyjustPressed to avoid replanting immedietely after harvesting a
-        // crop.
+        /*  used IsKeyjustPressed to avoid replanting immedietely after harvesting a
+            crop. 
+        */
         if (Gdx.input.isKeyJustPressed(Input.Keys.A)) {
             this.setWantsToPlantOrHarvestCrop(true);
         }
@@ -240,27 +263,63 @@ public class Player implements Drawable {
     @Override
     public TextureRegion getCurrentAppearance() {
         
-        // Get the frame of the walk down animation that corresponds to the current
-        // time.
-        // south
-        if (this.getFacingDirection().x == 0 && this.getFacingDirection().y == -1) {
-            return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+        float dx = this.getFacingDirection().x;
+        float dy = this.getFacingDirection().y;
+
+        boolean isShooing = this.shooTimer > 0? true: false;
+
+
+        /* Get the frame of the walk down animation that corresponds to the current
+           time.
+           south */
+        if (dx == 0 && dy == -1) {
+            /*if (this.isStationary()) {
+                    return Textures.PLAYER_STATIONARY_DOWN;
+            }
+            else {
+                return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+                }*/
+
+            return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING, Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN);
         }
         // north
-        else if (this.getFacingDirection().x == 0 && this.getFacingDirection().y == 1) {
-            return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
+        else if (dx == 0 && dy == 1) {
+            /*if (this.isStationary()) {
+                return Textures.PLAYER_STATIONARY_UP;
+            }
+            else {
+                return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
+            }*/
+            return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING, Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP);
         }
         // east
-        else if (this.getFacingDirection().x == 1 && this.getFacingDirection().y == 0) {
-            return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);
+        else if (dx == 1 && dy == 0) {
+            return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING, Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT);
         }
         // west
-        else if (this.getFacingDirection().x == -1 && this.getFacingDirection().y == 0) {
-            return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
-        } else {
+        else if (dx == -1 && dy == 0) {
+            return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING, Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT);
+        } 
+        else {
             return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
         }
 
+    }
+
+    /* Helper method for player movement animations
+     */
+    public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation, Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation, TextureRegion idleTexture) {
+       //animations for when player is shooing, timer added so the animations are not overriden on next frame
+        if (this.shooTimer > 0) {
+            float localShooTime = SHOO_DURATION - shooTimer;
+            return (!this.isStationary() ? shooMoveAnimation : shooAnimation).getKeyFrame(localShooTime, false);
+        }
+        //animations for when player is moving
+        if (!this.isStationary()) {
+            return walkAnimation.getKeyFrame(this.elapsedTime, true);
+        }
+        //animations for when Player is stationary. (simple directional texture)
+        return idleTexture;
     }
 
     @Override
@@ -384,6 +443,15 @@ public class Player implements Drawable {
     public int getCounterFertilizers() {
         return counterFertilizers;
     }
+
+    public boolean isStationary() {
+        return stationary;
+    }
+
+    public void setStationary(boolean stationary) {
+        this.stationary = stationary;
+    }
+    
 
     /**
      * Removes debris in front of the player and spawns any hidden collectibles.

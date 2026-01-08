@@ -39,4 +39,12 @@ public class Textures {
 
     public static final TextureRegion EXIT_UNLOCKED = SpriteSheet.DOOR.at(1.5f, 3, 1, 1.5f);
 
+    public static final TextureRegion PLAYER_STATIONARY_DOWN = SpriteSheet.CHARACTER.at(1, 1);
+
+    public static final TextureRegion PLAYER_STATIONARY_RIGHT = SpriteSheet.CHARACTER.at(2, 1);
+
+    public static final TextureRegion PLAYER_STATIONARY_UP = SpriteSheet.CHARACTER.at(3, 1);
+
+    public static final TextureRegion PLAYER_STATIONARY_LEFT = SpriteSheet.CHARACTER.at(4, 1);
+
 }
