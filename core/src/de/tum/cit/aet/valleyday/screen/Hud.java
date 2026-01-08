@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
+import de.tum.cit.aet.valleyday.map.GameMap;
+
 /**
  * A Heads-Up Display (HUD) that displays information on the screen.
  * It uses a separate camera so that it is always fixed on the screen.
@@ -18,10 +20,13 @@ public class Hud {
     /** The camera used to render the HUD. */
     private final OrthographicCamera camera;
     
-    public Hud(SpriteBatch spriteBatch, BitmapFont font) {
+    private GameMap map;
+    
+    public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
         this.font = font;
         this.camera = new OrthographicCamera();
+        this.map = map;
     }
     
     /**
@@ -34,10 +39,26 @@ public class Hud {
         // Start drawing
         spriteBatch.begin();
         // Draw the HUD elements
-        font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
+        font.draw(spriteBatch, "Press Esc to Pause!", 10, 30);
+
+        //sunset countdown 
+        font.draw(spriteBatch, "Sunset countdown: " + ((int) (map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) / 60) + ":" + ((int)(map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) % 60) , 10, Gdx.graphics.getHeight() - 10);
+
+        //Harvest quota
+        font.draw(spriteBatch, "Harvest Quota:  " + ((int) map.getPlayer().getNumOfCropsHarvested()) +  "/" + ((int) map.getPlayer().getHarvestQuota()) ,  10, Gdx.graphics.getHeight() - 50);
+
+        // items collected (shovel, watering cans, fertilizers)
+        font.draw(spriteBatch, (map.getPlayer().hasShovel() ? "Shovel, " : "") + (map.getPlayer().getCounterWateringCans() > 0? "WateringCan, " : "") + (map.getPlayer().getCounterFertilizers() > 0 ? "Fertilizers" : ""), 10, Gdx.graphics.getHeight() - 90);
+
+        //when player has >= harvested quota
+        if (map.getPlayer().getNumOfCropsHarvested() >= map.getPlayer().getHarvestQuota()){
+            font.draw(spriteBatch, "Harvest Quota completed : Exit door unlocked", 10, Gdx.graphics.getHeight() - 130);
+        }
         // Finish drawing
         spriteBatch.end();
     }
+
+    //
     
     /**
      * Resizes the HUD when the screen size changes.

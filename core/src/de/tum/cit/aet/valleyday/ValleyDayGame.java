@@ -34,7 +34,7 @@ public class ValleyDayGame extends Game {
      */
     private SpriteBatch spriteBatch;
 
-    /** The game's UI skin. This is used to style the game's UI elements. */
+    /** The game's UI skin This is used to style the game's UI elements. */
     private Skin skin;
 
     /**
@@ -168,7 +168,7 @@ public class ValleyDayGame extends Game {
         // filter by the type of file(filetype)- text/plain is a filter any file that
         // contains only basic characters
         // without any special formatting. (eg : bold text or color)
-        settings.mimeFilter = null;
+        settings.mimeFilter = "text/plain";
 
         // set the starting directory for the file picker
         fileChooser.chooseFile(settings, new NativeFileChooserCallback() {
