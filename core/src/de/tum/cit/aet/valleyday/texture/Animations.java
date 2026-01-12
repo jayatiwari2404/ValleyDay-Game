@@ -92,9 +92,32 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(4, 11),
                         SpriteSheet.CHARACTER.at(4, 12),
                         SpriteSheet.CHARACTER.at(4, 13));
-        
 
+        /**
+         * The animation for the character using a shovel/digging.
+         */
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_DOWN = new Animation<>(0.1f,
+                        SpriteSheet.CHARACTER.at(5, 1),
+                        SpriteSheet.CHARACTER.at(5, 3),
+                        SpriteSheet.CHARACTER.at(5, 5),
+                        SpriteSheet.CHARACTER.at(5, 7));
 
-        
-                        
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_RIGHT = new Animation<>(0.1f,
+                        SpriteSheet.CHARACTER.at(6, 1),
+                        SpriteSheet.CHARACTER.at(6, 3),
+                        SpriteSheet.CHARACTER.at(6, 5),
+                        SpriteSheet.CHARACTER.at(6, 7));
+
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_UP = new Animation<>(0.1f,
+                        SpriteSheet.CHARACTER.at(7, 1),
+                        SpriteSheet.CHARACTER.at(7, 3),
+                        SpriteSheet.CHARACTER.at(7, 5),
+                        SpriteSheet.CHARACTER.at(7, 7));
+
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_LEFT = new Animation<>(0.1f,
+                        SpriteSheet.CHARACTER.at(8, 1),
+                        SpriteSheet.CHARACTER.at(8, 3),
+                        SpriteSheet.CHARACTER.at(8, 5),
+                        SpriteSheet.CHARACTER.at(8, 7));
+
 }
