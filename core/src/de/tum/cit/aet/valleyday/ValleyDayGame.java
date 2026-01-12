@@ -204,4 +204,8 @@ public class ValleyDayGame extends Game {
         });
 
     }
+
+    public void continueGame() {
+        
+    }
 }

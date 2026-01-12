@@ -1,24 +1,17 @@
 package de.tum.cit.aet.valleyday.screen;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.utils.ScreenUtils;
-
 import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.GameMap;
-import de.tum.cit.aet.valleyday.map.Grass;
-import de.tum.cit.aet.valleyday.map.Shovel;
-import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.Collectibles;
 import de.tum.cit.aet.valleyday.map.Crops;
 import de.tum.cit.aet.valleyday.map.Debris;
 import de.tum.cit.aet.valleyday.map.Fence;
+import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.Grass;
 import de.tum.cit.aet.valleyday.map.WildlifeVisitors;
+import de.tum.cit.aet.valleyday.texture.Drawable;
+
 
 
 /**
@@ -70,6 +63,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float deltaTime) {
         // Check for escape key press to go back to the menu
+        //Pause when escape is pressed
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
@@ -99,8 +93,33 @@ public class GameScreen implements Screen {
      */
     private void updateCamera() {
         mapCamera.setToOrtho(false);
-        mapCamera.position.x = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
-        mapCamera.position.y = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
+        //mapCamera.position.x = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
+        //mapCamera.position.y = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
+        
+        float playerX = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
+        float playerY = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
+
+        float hMarginX = Gdx.graphics.getWidth() * 0.1f;
+        float vMarginY = Gdx.graphics.getHeight() * 0.1f;
+
+        //if player moves to the left margin
+        if (playerX < mapCamera.position.x - ((Gdx.graphics.getWidth() / 2) - hMarginX)) {
+            mapCamera.position.x = playerX + (Gdx.graphics.getWidth() / 2 - hMarginX);
+        }
+        //if player move to the right margin
+        else if (playerX > mapCamera.position.x + ((Gdx.graphics.getWidth() / 2) - hMarginX)) {
+            mapCamera.position.x = playerX - ((Gdx.graphics.getWidth() / 2) - hMarginX);
+        }
+        //if player move to the upper margin
+        if (playerY > mapCamera.position.y + ((Gdx.graphics.getHeight() / 2) - vMarginY)) {
+            mapCamera.position.y = playerY - ((Gdx.graphics.getHeight() / 2) - vMarginY);
+        }
+        //if player move to the lower margin
+        else if (playerY < mapCamera.position.y - ((Gdx.graphics.getHeight() / 2) - vMarginY)) {
+            mapCamera.position.y = playerY + ((Gdx.graphics.getHeight() / 2) - vMarginY);
+        }       
+
+
 
         //mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
         //mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
