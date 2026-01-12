@@ -47,4 +47,6 @@ public class Textures {
 
     public static final TextureRegion PLAYER_STATIONARY_LEFT = SpriteSheet.CHARACTER.at(4, 1);
 
+    public static final TextureRegion ROCK = SpriteSheet.OUTSIDE.at(1, 5);
+
 }

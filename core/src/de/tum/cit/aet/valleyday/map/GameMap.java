@@ -76,6 +76,8 @@ public class GameMap {
 
     private final List<Crops> crops = new ArrayList<>();
 
+    //private final List<Rock> rocks = new ArrayList<>();
+
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         /*
          * this.game = game;
@@ -147,9 +149,17 @@ public class GameMap {
                     gameObjects.add(fence);
                 }
                 case DEBRIS -> {
-                    Debris d = new Debris(world, c.getX(), c.getY());
-                    debris.add(d);
-                    gameObjects.add(d);
+                    float weightage = MathUtils.random(0, 1);
+                    if (weightage > 0.05) {
+                        Debris d = new Debris(world, c.getX(), c.getY());
+                        debris.add(d);
+                        gameObjects.add(d);
+                    }
+                    else {
+                        Rock d = new Rock(world, c.getX(), c.getY());
+                        debris.add(d);
+                        gameObjects.add(d);
+                    }
                 }
                 case ENTRANCE -> {
                     tempPlayer = new Player(world, c.getX(), c.getY());
@@ -401,6 +411,11 @@ public class GameMap {
     public Exit getExit() {
         return exit;
     }
+
+    /*public List<Rock> getRocks() {
+        return rocks;
+    }*/
+    
 
     /**
      * Returns the chest on the map.

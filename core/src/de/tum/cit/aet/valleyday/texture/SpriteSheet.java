@@ -32,6 +32,9 @@ public enum SpriteSheet {
     /*SpriteSheet for basics which consist of shovel and watering can */
     BASICS("basics.png", 16, 16),
 
+    /* */
+    OUTSIDE("outside.png", 16, 16),
+
     /*Spritesheet for all the crops */
     CROPS("crops.png", 32, 32),
 

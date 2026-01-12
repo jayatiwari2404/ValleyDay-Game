@@ -476,8 +476,8 @@ public class Player implements Drawable {
 
             // Check if debris is within 0.5 tiles of the target position (but not exactly
             // on it)
-            if ((Math.abs(debris.getX() - targetX) < 0.5f && Math.abs(debris.getX() - targetX) > 0) &&
-                    (Math.abs(debris.getY() - targetY) < 0.5f && Math.abs(debris.getY() - targetY) > 0)) {
+            if ((Math.abs(debris.getX() - targetX) < 0.5f && Math.abs(debris.getX() - targetX) >= 0) &&
+                    (Math.abs(debris.getY() - targetY) < 0.5f && Math.abs(debris.getY() - targetY) >= 0)) {
                 debrisToRemove = debris;
                 break;
             }
@@ -485,6 +485,12 @@ public class Player implements Drawable {
 
         // If debris was found, remove it and spawn any hidden item
         if (debrisToRemove != null) {
+
+            if (debrisToRemove instanceof Rock && !hasShovel()) {
+                Gdx.app.log("error", "Cannot break without shovel");
+                return;
+            }
+            else {
             map.getDebris().remove(debrisToRemove);
             map.getGameObjects().remove(debrisToRemove);
 
@@ -526,8 +532,26 @@ public class Player implements Drawable {
                 }
 
             }
-
+            }
         }
+
+       /*  //logic to clear rocks
+        Rock rockToRemove = null;
+        for (Rock rock : map.getRocks()) {
+
+            // Check if debris is within 0.5 tiles of the target position (but not exactly
+            // on it)
+            if ((Math.abs(rock.getX() - targetX) < 0.5f && Math.abs(rock.getX() - targetX) >= 0) &&
+                    (Math.abs(rock.getY() - targetY) < 0.5f && Math.abs(rock.getY() - targetY) >= 0)) {
+                rockToRemove = rock;
+                break;
+            }
+        }
+
+        if (rockToRemove != null &&  hasShovel()) {
+            map.getDebris().remove(rockToRemove);
+            map.getGameObjects().remove(rockToRemove);
+        }*/
     }
 
     public void shoo(GameMap map) {
