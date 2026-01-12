@@ -82,6 +82,10 @@ public class Player implements Drawable {
     private float shooTimer = 0.0f;
     private static final float SHOO_DURATION = 0.5f;
 
+    //Timers for stable shovel animation
+    private float shovelTimer = 0.0f;
+    private static final float SHOVEL_DURATION = 0.5f;
+
     // Stores the direction that the player character is currently facing;
     // predefined at Down/South so the game starts with the player facing south.
     private Vector2 facingDirection = new Vector2(0, -1);
@@ -224,6 +228,7 @@ public class Player implements Drawable {
 
         if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             this.dKeyPressed += frameTime;
+            this.shovelTimer = SHOVEL_DURATION;
 
             // Check if the key has been held long enough
             if (this.dKeyPressed >= this.getDebrisRemovalTime()) {
@@ -238,10 +243,16 @@ public class Player implements Drawable {
 
         /*  set wantsToShooWildlifeVisitor flag to true when player presses s key. 
             set shooTimer equals to Shoo_duration so that shooing animation is not overrided before it completes 
+
+            set shovelTimer equals to Shovel_duration so that shoveling animation is not overrided before it completes
         */
         if (this.shooTimer > 0) {
             this.shooTimer -= frameTime;
         }
+        if (this.shovelTimer > 0) {
+            this.shovelTimer -= frameTime;
+        }
+
         if (Gdx.input.isKeyPressed(Input.Keys.S)) {
             this.shooTimer = SHOO_DURATION;
             this.setWantsToShooWildlifeVisitor(true);
@@ -280,7 +291,7 @@ public class Player implements Drawable {
                 return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
                 }*/
 
-            return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING, Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING, Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN, Animations.CHARACTER_SHOVEL_DOWN);
         }
         // north
         else if (dx == 0 && dy == 1) {
@@ -290,15 +301,15 @@ public class Player implements Drawable {
             else {
                 return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
             }*/
-            return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING, Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING, Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP, Animations.CHARACTER_SHOVEL_UP);
         }
         // east
         else if (dx == 1 && dy == 0) {
-            return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING, Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING, Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT, Animations.CHARACTER_SHOVEL_RIGHT);
         }
         // west
         else if (dx == -1 && dy == 0) {
-            return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING, Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING, Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT, Animations.CHARACTER_SHOVEL_LEFT);
         } 
         else {
             return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
@@ -308,11 +319,15 @@ public class Player implements Drawable {
 
     /* Helper method for player movement animations
      */
-    public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation, Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation, TextureRegion idleTexture) {
+    public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation, Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation, TextureRegion idleTexture, Animation<TextureRegion> shovelAnimation) {
        //animations for when player is shooing, timer added so the animations are not overriden on next frame
         if (this.shooTimer > 0) {
             float localShooTime = SHOO_DURATION - shooTimer;
             return (!this.isStationary() ? shooMoveAnimation : shooAnimation).getKeyFrame(localShooTime, false);
+        }
+        if (this.shovelTimer > 0) {
+            float localShovelTime = SHOVEL_DURATION - shovelTimer;
+            return shovelAnimation.getKeyFrame(localShovelTime, false);
         }
         //animations for when player is moving
         if (!this.isStationary()) {
@@ -451,6 +466,7 @@ public class Player implements Drawable {
     public void setStationary(boolean stationary) {
         this.stationary = stationary;
     }
+
     
 
     /**
