@@ -149,7 +149,7 @@ public class GameMap {
                     gameObjects.add(fence);
                 }
                 case DEBRIS -> {
-                    float weightage = MathUtils.random(0, 1);
+                    float weightage = MathUtils.random();
                     if (weightage > 0.05) {
                         Debris d = new Debris(world, c.getX(), c.getY());
                         debris.add(d);
@@ -307,6 +307,10 @@ public class GameMap {
         //GameLost screen if player ran out of time
         if (player.isRanOutOfTime()) {
             game.goToGameLostScreen();
+        }
+
+        for (WildlifeVisitors wildLife: this.wildlife) {
+            wildLife.getMovementDirection(this);
         }
 
         doPhysicsStep(frameTime);

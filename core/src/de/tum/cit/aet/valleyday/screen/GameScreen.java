@@ -60,7 +60,9 @@ public class GameScreen implements Screen {
         this.hud = new Hud(spriteBatch, game.getSkin().getFont("font"), game.getMap());
         // Create and configure the camera for the game view
         this.mapCamera = new OrthographicCamera();
-        //this.mapCamera.setToOrtho(false);
+        this.mapCamera.setToOrtho(false);
+
+        
     }
     
     /**
@@ -99,9 +101,7 @@ public class GameScreen implements Screen {
      * Currently, this just centers the camera at the origin.
      */
     private void updateCamera() {
-        mapCamera.setToOrtho(false);
-        //mapCamera.position.x = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
-        //mapCamera.position.y = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
+        mapCamera.setToOrtho(false/*, Gdx.graphics.getWidth(), Gdx.graphics.getHeight()*/);
         
         float playerX = map.getPlayer().getX() * TILE_SIZE_PX * SCALE;
         float playerY = map.getPlayer().getY() * TILE_SIZE_PX * SCALE;
@@ -114,7 +114,7 @@ public class GameScreen implements Screen {
             mapCamera.position.x = playerX + (Gdx.graphics.getWidth() / 2 - hMarginX);
         }
         //if player move to the right margin
-        else if (playerX > mapCamera.position.x + ((Gdx.graphics.getWidth() / 2) - hMarginX)) {
+        if (playerX > mapCamera.position.x + ((Gdx.graphics.getWidth() / 2) - hMarginX)) {
             mapCamera.position.x = playerX - ((Gdx.graphics.getWidth() / 2) - hMarginX);
         }
         //if player move to the upper margin
@@ -122,7 +122,7 @@ public class GameScreen implements Screen {
             mapCamera.position.y = playerY - ((Gdx.graphics.getHeight() / 2) - vMarginY);
         }
         //if player move to the lower margin
-        else if (playerY < mapCamera.position.y - ((Gdx.graphics.getHeight() / 2) - vMarginY)) {
+        if (playerY < mapCamera.position.y - ((Gdx.graphics.getHeight() / 2) - vMarginY)) {
             mapCamera.position.y = playerY + ((Gdx.graphics.getHeight() / 2) - vMarginY);
         }       
 
@@ -132,6 +132,8 @@ public class GameScreen implements Screen {
         //mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
         mapCamera.update(); // This is necessary to apply the changes
     }
+
+    
     
     private void renderMap() {
         // This configures the spriteBatch to use the camera's perspective when rendering
@@ -212,7 +214,7 @@ public class GameScreen implements Screen {
      */
     @Override
     public void resize(int width, int height) {
-        //mapCamera.setToOrtho(false);
+        mapCamera.setToOrtho(false, width, height);
         hud.resize(width, height);
     }
 

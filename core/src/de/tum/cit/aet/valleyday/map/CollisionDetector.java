@@ -41,13 +41,17 @@ public class CollisionDetector implements ContactListener {
         if (objectA instanceof Crops && objectB instanceof WildlifeVisitors){
             Crops crop = (Crops) objectA;
             if(crop.getCropState() == CropStates.MATURE){
-                crop.setDestroyCrop(true);    
+                crop.setDestroyCrop(true);   
+                //for chicken animation
+                ((WildlifeVisitors) objectB).setDestroyCrop(true); 
             }
         }
         else if (objectB instanceof Crops && objectA instanceof WildlifeVisitors){
             Crops crop = (Crops) objectB;
             if(crop.getCropState() == CropStates.MATURE){
-                crop.setDestroyCrop(true);    
+                crop.setDestroyCrop(true);
+                //for chicken animation
+                 ((WildlifeVisitors) objectA).setDestroyCrop(true);
             }
         }
 

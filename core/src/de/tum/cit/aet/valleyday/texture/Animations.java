@@ -96,28 +96,38 @@ public class Animations {
         /**
          * The animation for the character using a shovel/digging.
          */
-        public static final Animation<TextureRegion> CHARACTER_SHOVEL_DOWN = new Animation<>(0.1f,
-                        SpriteSheet.CHARACTER.at(5, 1),
-                        SpriteSheet.CHARACTER.at(5, 3),
-                        SpriteSheet.CHARACTER.at(5, 5),
-                        SpriteSheet.CHARACTER.at(5, 7));
-
-        public static final Animation<TextureRegion> CHARACTER_SHOVEL_RIGHT = new Animation<>(0.1f,
-                        SpriteSheet.CHARACTER.at(6, 1),
-                        SpriteSheet.CHARACTER.at(6, 3),
-                        SpriteSheet.CHARACTER.at(6, 5),
-                        SpriteSheet.CHARACTER.at(6, 7));
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_DOWN = new Animation<>(.1f,
+                        SpriteSheet.CHARACTER.at(5, 1.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(5, 3.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(5, 5.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(5, 7.5f, 1, 1));
 
         public static final Animation<TextureRegion> CHARACTER_SHOVEL_UP = new Animation<>(0.1f,
-                        SpriteSheet.CHARACTER.at(7, 1),
-                        SpriteSheet.CHARACTER.at(7, 3),
-                        SpriteSheet.CHARACTER.at(7, 5),
-                        SpriteSheet.CHARACTER.at(7, 7));
+                        SpriteSheet.CHARACTER.at(6, 1.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(6, 3.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(6, 5.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(6, 7.5f, 1, 1));
+
+        public static final Animation<TextureRegion> CHARACTER_SHOVEL_RIGHT = new Animation<>(0.1f,
+                        SpriteSheet.CHARACTER.at(7, 1.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(7, 3.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(7, 5.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(7, 7.5f, 1, 1));
 
         public static final Animation<TextureRegion> CHARACTER_SHOVEL_LEFT = new Animation<>(0.1f,
-                        SpriteSheet.CHARACTER.at(8, 1),
-                        SpriteSheet.CHARACTER.at(8, 3),
-                        SpriteSheet.CHARACTER.at(8, 5),
-                        SpriteSheet.CHARACTER.at(8, 7));
+                        SpriteSheet.CHARACTER.at(8, 1.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(8, 3.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(8, 5.5f, 1, 1),
+                        SpriteSheet.CHARACTER.at(8, 7.5f, 1, 1));
 
+        public static final Animation<TextureRegion> CHICKEN_WALKING_RIGHT = new Animation<>(0.1f,
+                        SpriteSheet.FARM_THINGS.at(1, 1),
+                        SpriteSheet.FARM_THINGS.at(1, 2),
+                        SpriteSheet.FARM_THINGS.at(1, 3));
+                        //SpriteSheet.FARM_THINGS.at(1, 4));
+
+        public static final Animation<TextureRegion> CHICKEN_DESTROY_CROP = new Animation<>(0.1f,
+                        SpriteSheet.FARM_THINGS.at(2, 1),
+                        SpriteSheet.FARM_THINGS.at(2, 2));
+                
 }
