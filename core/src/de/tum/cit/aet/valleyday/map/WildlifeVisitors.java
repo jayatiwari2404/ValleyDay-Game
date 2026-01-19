@@ -9,7 +9,11 @@ import com.badlogic.gdx.physics.box2d.World;
  * Implements a simple "Wander" behavior using randomized velocities and timers.
  */
 public abstract class WildlifeVisitors extends MoveableObject {
+
+    //track of the total time the animal has existed
     private float elapsedTime;
+
+    //A countdown. When it hits zero, the animal decides to change direction or stop.
     private float movementTimer;
     private final float speed = 1.0f;
 
@@ -54,7 +58,10 @@ public abstract class WildlifeVisitors extends MoveableObject {
 
         //move towards the targetCrop
         if (targetCrop.x != 0 && targetCrop.y != 0) {
+
+            // If animal is to the left of crop, move right (+1). If to the right, move left (-1).
             float xVelocity = (this.getX() - targetCrop.x < 0 ? 1: -1)*speed;
+            // If animal is below crop, move up (+1). If above, move down (-1).
             float yVelocity = (this.getY() - targetCrop.y < 0 ? 1: -1)*speed;
             this.hitbox.setLinearVelocity(xVelocity, yVelocity);
         }
@@ -66,6 +73,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
         }
         //Wildlife destroy crop timer, currently relevant for chickens only
         if (this.destroyCropTimer > 0) {
+            //countdown
             this.destroyCropTimer -= frameTime;
             this.hitbox.setLinearVelocity(0f, 0f);
         }
@@ -95,15 +103,6 @@ public abstract class WildlifeVisitors extends MoveableObject {
             this.targetCrop.y = 0;
         }
     }
-
-    public float getEDistance(GameObject A, GameObject B) {
-        float diffX = A.getX() - B.getX();
-        float diffY = A.getY() - B.getY();
-        return (float) Math.sqrt(diffX*diffX + diffY*diffY);
-    }
-
-
-
 
     public float getElapsedTime() {
         return this.elapsedTime;

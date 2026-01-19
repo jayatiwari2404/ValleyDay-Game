@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.texture.Animations;
 
 /**
  * Represents the game map.
@@ -76,7 +77,11 @@ public class GameMap {
 
     private final List<Crops> crops = new ArrayList<>();
 
-    //private final List<Rock> rocks = new ArrayList<>();
+    private Demogorgan demogorgan;
+
+    private Hut hut;
+
+    // private final List<Rock> rocks = new ArrayList<>();
 
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         /*
@@ -154,8 +159,10 @@ public class GameMap {
                         Debris d = new Debris(world, c.getX(), c.getY());
                         debris.add(d);
                         gameObjects.add(d);
-                    }
-                    else {
+                    } else if (weightage <= 0.05 && this.getHut() == null) {
+                        this.hut = new Hut(world, c.getX(), c.getY());
+                        this.gameObjects.add(this.hut);
+                    } else {
                         Rock d = new Rock(world, c.getX(), c.getY());
                         debris.add(d);
                         gameObjects.add(d);
@@ -208,15 +215,15 @@ public class GameMap {
             if (this.debris.isEmpty()) {
                 Gdx.app.error("gameMap", "No debris found in map! Cannot place exit.");
             } else {
-                int i = MathUtils.random(0, this.debris.size() -1);
+                int i = MathUtils.random(0, this.debris.size() - 1);
                 boolean exitSet = false;
-
 
                 while (exitSet == false) {
                     if (this.debris.get(i).getHiddenItem() == null) {
                         this.debris.get(i).setHiddenItem(TileType.EXIT);
                         exitSet = true;
-                        Gdx.app.error("gameMap", "exit will spawn at this position :(" + this.debris.get(i).getX() + ", "+ this.debris.get(i).getY() + ")") ;
+                        Gdx.app.error("gameMap", "exit will spawn at this position :(" + this.debris.get(i).getX()
+                                + ", " + this.debris.get(i).getY() + ")");
                     } else {
                         i++;
                         // i = MathUtils.random(0, this.debris.size());
@@ -227,7 +234,8 @@ public class GameMap {
             tempExit.setHiddenItem(TileType.EXIT);
             this.debris.add(tempExit);
             this.gameObjects.add(tempExit);
-            Gdx.app.error("gameMap", "exit will spawn at this position :(" + tempExit.getX()+ ", "+ tempExit.getY() + ")") ;
+            Gdx.app.error("gameMap",
+                    "exit will spawn at this position :(" + tempExit.getX() + ", " + tempExit.getY() + ")");
         }
 
     }
@@ -275,42 +283,64 @@ public class GameMap {
                 .filter(Crops::isDestroyCrop)
                 .collect(Collectors.toList());
 
-        for(Crops crop : cropsToDestroy){
-            if(crop.isDestroyCrop() == true){
+        for (Crops crop : cropsToDestroy) {
+            if (crop.isDestroyCrop() == true) {
                 this.crops.remove(crop);
                 this.gameObjects.remove(crop);
                 crop.destroy();
             }
         }
 
-        //gameLostScreen -> Case1: wildlifeTouchesPlayer and Case2 : ranOutOfTime
-        if(player.isWildlifeTouchesPlayer()){
+        // gameLostScreen -> Case1: wildlifeTouchesPlayer and Case2 : ranOutOfTime
+        if (player.isWildlifeTouchesPlayer()) {
             game.goToGameLostScreen();
 
-        }    
-        if(player.isRanOutOfTime()){
+        }
+        if (player.isRanOutOfTime()) {
             game.goToGameLostScreen();
         }
 
-        //check if player has fullfilled harvest quota, than unlock exit.
+        // check if player has fullfilled harvest quota, than unlock exit.
         if (player.getNumOfCropsHarvested() >= player.getHarvestQuota()) {
             if (exit != null) {
                 exit.setUnlocked(true);
             }
         }
 
-        //if collision detector detects collision between player and exit after it has been unlocked
+        // if collision detector detects collision between player and exit after it has
+        // been unlocked
         if (player.isHasWonTheGame()) {
             game.goToGameWonScreen();
         }
 
-        //GameLost screen if player ran out of time
+        // GameLost screen if player ran out of time
         if (player.isRanOutOfTime()) {
             game.goToGameLostScreen();
         }
 
-        for (WildlifeVisitors wildLife: this.wildlife) {
+        for (WildlifeVisitors wildLife : this.wildlife) {
             wildLife.getMovementDirection(this);
+        }
+
+        // destroy hut when the threshold is met
+        if (this.hut != null) {
+
+            this.hut.playerWithinHutRadius(this, frameTime);
+
+            if (this.hut.getTimer() >= this.hut.getThresholdTime()) {
+                float x = this.hut.getX();
+                float y = this.hut.getY();
+                this.gameObjects.remove(this.hut);
+                this.hut.destroy();
+                this.hut = null;
+
+                this.demogorgan = new Demogorgan(world, x, y);
+                this.wildlife.add(demogorgan);
+                this.gameObjects.add(demogorgan);
+            }
+        }
+        if(this.demogorgan != null){
+        this.getDemogorgan().attackPlayer(this);
         }
 
         doPhysicsStep(frameTime);
@@ -416,10 +446,19 @@ public class GameMap {
         return exit;
     }
 
-    /*public List<Rock> getRocks() {
-        return rocks;
-    }*/
-    
+    public Demogorgan getDemogorgan() {
+        return demogorgan;
+    }
+
+    public Hut getHut() {
+        return hut;
+    }
+
+    /*
+     * public List<Rock> getRocks() {
+     * return rocks;
+     * }
+     */
 
     /**
      * Returns the chest on the map.

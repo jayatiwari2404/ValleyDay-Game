@@ -38,7 +38,6 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(4, 3),
                         SpriteSheet.CHARACTER.at(4, 4));
 
-
         /**
          * The animation for the character Shooing the wildlife visitor.
          */
@@ -47,19 +46,16 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(1, 6),
                         SpriteSheet.CHARACTER.at(1, 7),
                         SpriteSheet.CHARACTER.at(1, 8));
-                       
 
         public static final Animation<TextureRegion> CHARACTER_SHOO_RIGHT = new Animation<>(0.1f,
                         SpriteSheet.CHARACTER.at(2, 6),
                         SpriteSheet.CHARACTER.at(2, 7),
                         SpriteSheet.CHARACTER.at(2, 8));
-                        
 
         public static final Animation<TextureRegion> CHARACTER_SHOO_UP = new Animation<>(0.1f,
                         SpriteSheet.CHARACTER.at(3, 6),
                         SpriteSheet.CHARACTER.at(3, 7),
                         SpriteSheet.CHARACTER.at(3, 8));
-                        
 
         public static final Animation<TextureRegion> CHARACTER_SHOO_LEFT = new Animation<>(0.1f,
                         SpriteSheet.CHARACTER.at(4, 6),
@@ -86,7 +82,7 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(3, 11),
                         SpriteSheet.CHARACTER.at(3, 12),
                         SpriteSheet.CHARACTER.at(3, 13));
-        
+
         public static final Animation<TextureRegion> CHARACTER_SHOO_LEFT_MOVING = new Animation<>(0.1f,
                         SpriteSheet.CHARACTER.at(4, 10),
                         SpriteSheet.CHARACTER.at(4, 11),
@@ -124,10 +120,13 @@ public class Animations {
                         SpriteSheet.FARM_THINGS.at(1, 1),
                         SpriteSheet.FARM_THINGS.at(1, 2),
                         SpriteSheet.FARM_THINGS.at(1, 3));
-                        //SpriteSheet.FARM_THINGS.at(1, 4));
 
         public static final Animation<TextureRegion> CHICKEN_DESTROY_CROP = new Animation<>(0.1f,
                         SpriteSheet.FARM_THINGS.at(2, 1),
                         SpriteSheet.FARM_THINGS.at(2, 2));
-                
+
+        public static final Animation<TextureRegion> DEMOGORGAN1_WALK_RIGHT = new Animation<>(0.1f,
+                        SpriteSheet.DEMOGORGAN1.at(1.35f, 2.25f, 5, 4),
+                        SpriteSheet.DEMOGORGAN1.at(5.5f, 2.25f, 5, 4),
+                        SpriteSheet.DEMOGORGAN2.at(10, 2.25f, 5, 4));                        
 }

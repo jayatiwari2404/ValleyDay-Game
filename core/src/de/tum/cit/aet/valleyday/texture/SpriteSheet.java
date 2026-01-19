@@ -39,7 +39,11 @@ public enum SpriteSheet {
     CROPS("crops.png", 32, 32),
 
     /*Spritesheet for all exit locked and unlocked */
-    DOOR("Door.png", 16, 16);
+    DOOR("Door.png", 16, 16),
+
+    DEMOGORGAN1("Demogorgan1.png", 20, 40),
+
+    DEMOGORGAN2("Demogorgan2.png", 20, 42);
 
 
     

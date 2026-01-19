@@ -49,4 +49,8 @@ public class Textures {
 
     public static final TextureRegion ROCK = SpriteSheet.OUTSIDE.at(1, 5);
 
+    //public static final TextureRegion DEMOGORGAN1 = SpriteSheet.DEMOGORGAN1.at(1.35f, 2.25f, 5, 4);
+
+    public static final TextureRegion HUT = SpriteSheet.FARM_THINGS.at(5, 5, 2, 2);
+
 }

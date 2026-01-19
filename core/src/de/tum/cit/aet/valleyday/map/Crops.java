@@ -14,7 +14,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
  * ROTTEN) over time.
  * The player have to harvest crops before they rot.
  */
-public class Crops extends GameObject {
+   public class Crops extends GameObject {
 
     /**
      * The current growth state of the crop as an ENUM(SEED, SPROUT, MATURE, or

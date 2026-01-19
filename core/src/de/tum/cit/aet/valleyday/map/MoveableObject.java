@@ -37,8 +37,4 @@ public abstract class MoveableObject extends GameObject {
         return body;
     }
 
-   
-
-
-
 }

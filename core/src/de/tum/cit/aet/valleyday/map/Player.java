@@ -20,7 +20,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
  * Represents the player character in the game.
  * The player has a hitbox, so it can collide with other objects in the game.
  */
-public class Player implements Drawable {
+public class Player extends MoveableObject implements Drawable {
 
     // flag for "wants to remove Debris"
     private boolean wantsToRemoveDebris = false;
@@ -98,6 +98,7 @@ public class Player implements Drawable {
 
     // Constructor
     public Player(World world, float x, float y) {
+        super(world, x, y);
         this.hitbox = createHitbox(world, x, y);
     }
 
@@ -121,7 +122,9 @@ public class Player implements Drawable {
      * @param startY The initial Y position.
      * @return The created body.
      */
-    private Body createHitbox(World world, float startX, float startY) {
+
+    @Override
+    protected Body createHitbox(World world, float startX, float startY) {
         // BodyDef is like a blueprint for the movement properties of the body.
         BodyDef bodyDef = new BodyDef();
         // Dynamic bodies are affected by forces and collisions.

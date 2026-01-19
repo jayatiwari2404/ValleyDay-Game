@@ -13,9 +13,11 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.map.Collectibles;
 import de.tum.cit.aet.valleyday.map.Crops;
 import de.tum.cit.aet.valleyday.map.Debris;
+import de.tum.cit.aet.valleyday.map.Demogorgan;
 import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Grass;
+import de.tum.cit.aet.valleyday.map.Player;
 import de.tum.cit.aet.valleyday.map.WildlifeVisitors;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -179,6 +181,13 @@ public class GameScreen implements Screen {
             draw(spriteBatch, crop);
         }
 
+        if(map.getDemogorgan() != null){
+            draw(spriteBatch, map.getDemogorgan());
+        }
+
+        if(map.getHut() != null){
+        draw(spriteBatch, map.getHut());
+        }
 
 
         
@@ -198,13 +207,21 @@ public class GameScreen implements Screen {
         float x = drawable.getX() * TILE_SIZE_PX * SCALE;
         float y = drawable.getY() * TILE_SIZE_PX * SCALE;
         // Additionally scale everything by the game scale
-        //float width = texture.getRegionWidth() * SCALE;
-        //float height = texture.getRegionHeight() * SCALE;
+        float widthPlayer = texture.getRegionWidth() * SCALE;
+        float heightPlayer = texture.getRegionHeight() * SCALE;
         //texture.getRegionWidth() and texture.getRegionHeight() changed to 16 to force everything to render at standard 16x16 tile size.
         float width = 16 * SCALE;
         float height = 16 * SCALE;
+        if(drawable instanceof Player) {
+            spriteBatch.draw(texture, x, y, widthPlayer, heightPlayer);
+        }
+        else if(drawable instanceof Demogorgan){
+            spriteBatch.draw(texture, x, y, width*2, height*3); 
+        }
+        else{
         spriteBatch.draw(texture, x, y, width, height);
     }
+}
     
     /**
      * Called when the window is resized.

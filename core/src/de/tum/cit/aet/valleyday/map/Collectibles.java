@@ -19,6 +19,14 @@ public abstract class Collectibles extends GameObject {
     //collected flag set to true when contact between player and collectible.
     private boolean collected = false;
 
+    public boolean isCollected() {
+        return collected;
+    }
+
+    public void setCollected(boolean collected) {
+        this.collected = collected;
+    }
+
 
     /**
      * Constructor for a collectible item.
@@ -77,11 +85,4 @@ public abstract class Collectibles extends GameObject {
 
     }
 
-    public boolean isCollected() {
-        return collected;
-    }
-
-    public void setCollected(boolean collected) {
-        this.collected = collected;
-    }
 }
