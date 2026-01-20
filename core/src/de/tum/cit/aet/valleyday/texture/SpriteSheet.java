@@ -43,7 +43,7 @@ public enum SpriteSheet {
 
     DEMOGORGAN1("Demogorgan1.png", 20, 40),
 
-    DEMOGORGAN2("Demogorgan2.png", 20, 42);
+    DEMOGORGAN2("Demogorgan2.png", 16, 32);
 
 
     

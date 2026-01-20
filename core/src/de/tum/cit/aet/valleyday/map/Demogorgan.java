@@ -10,7 +10,7 @@
     public class Demogorgan extends WildlifeVisitors{
 
         private Vector2 targetPlayer = new Vector2(0,0);
-        private float attackSpeed = 1.0f;
+        private float attackSpeed = 1.5f;
         private float elaspedTime = 0;
 
         public Demogorgan(World world, float x, float y){

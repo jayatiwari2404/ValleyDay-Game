@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Player;
 
 public class GameWonScreen implements Screen {
@@ -35,7 +36,7 @@ public class GameWonScreen implements Screen {
 
         // Add a label as a title
         table.add(new Label("Look at you! you've won the game", game.getSkin(), "title")).padBottom(80).row();
-       
+       MusicTrack.ENDERMAN.play();
 
         // Create and add a button to go to the game screen
         TextButton goToMenuButton = new TextButton("Go to Menu", game.getSkin());

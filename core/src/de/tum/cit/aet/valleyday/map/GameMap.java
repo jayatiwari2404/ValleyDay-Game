@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.texture.Animations;
 
 /**
@@ -292,7 +293,7 @@ public class GameMap {
         }
 
         // gameLostScreen -> Case1: wildlifeTouchesPlayer and Case2 : ranOutOfTime
-        if (player.isWildlifeTouchesPlayer()) {
+        if (player.isWildlifeTouchesPlayer() || player.isDemogorganTouchesPlayer()){
             game.goToGameLostScreen();
 
         }
@@ -332,6 +333,7 @@ public class GameMap {
                 float y = this.hut.getY();
                 this.gameObjects.remove(this.hut);
                 this.hut.destroy();
+                MusicTrack.DEMOGORGAN2.play();
                 this.hut = null;
 
                 this.demogorgan = new Demogorgan(world, x, y);

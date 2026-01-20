@@ -12,6 +12,8 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
 
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
+import de.tum.cit.aet.valleyday.audio.SoundEffects;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.texture.Textures;
@@ -36,6 +38,9 @@ public class Player extends MoveableObject implements Drawable {
 
     // flag for "player has been touched by a wildlife visitor"
     private boolean wildlifeTouchesPlayer = false;
+
+    // flag for "player has been killed by the demogorgan "
+    private boolean DemogorganTouchesPlayer = false;
 
     // flag for "ran out of time"
     private boolean ranOutOfTime = false;
@@ -78,11 +83,11 @@ public class Player extends MoveableObject implements Drawable {
     // is stationary flag
     private boolean stationary = true;
 
-    //timers for stable shoo animation
+    // timers for stable shoo animation
     private float shooTimer = 0.0f;
     private static final float SHOO_DURATION = 0.5f;
 
-    //Timers for stable shovel animation
+    // Timers for stable shovel animation
     private float shovelTimer = 0.0f;
     private static final float SHOVEL_DURATION = 0.5f;
 
@@ -221,8 +226,7 @@ public class Player extends MoveableObject implements Drawable {
 
         if (xVector == 0 && yVector == 0) {
             setStationary(true);
-        }
-        else {
+        } else {
             setStationary(false);
         }
 
@@ -244,11 +248,14 @@ public class Player extends MoveableObject implements Drawable {
             this.dKeyPressed = 0.0f;
         }
 
-        /*  set wantsToShooWildlifeVisitor flag to true when player presses s key. 
-            set shooTimer equals to Shoo_duration so that shooing animation is not overrided before it completes 
-
-            set shovelTimer equals to Shovel_duration so that shoveling animation is not overrided before it completes
-        */
+        /*
+         * set wantsToShooWildlifeVisitor flag to true when player presses s key.
+         * set shooTimer equals to Shoo_duration so that shooing animation is not
+         * overrided before it completes
+         * 
+         * set shovelTimer equals to Shovel_duration so that shoveling animation is not
+         * overrided before it completes
+         */
         if (this.shooTimer > 0) {
             this.shooTimer -= frameTime;
         }
@@ -261,9 +268,10 @@ public class Player extends MoveableObject implements Drawable {
             this.setWantsToShooWildlifeVisitor(true);
         }
 
-        /*  used IsKeyjustPressed to avoid replanting immedietely after harvesting a
-            crop. 
-        */
+        /*
+         * used IsKeyjustPressed to avoid replanting immedietely after harvesting a
+         * crop.
+         */
         if (Gdx.input.isKeyJustPressed(Input.Keys.A)) {
             this.setWantsToPlantOrHarvestCrop(true);
         }
@@ -276,54 +284,67 @@ public class Player extends MoveableObject implements Drawable {
 
     @Override
     public TextureRegion getCurrentAppearance() {
-        
+
         float dx = this.getFacingDirection().x;
         float dy = this.getFacingDirection().y;
 
-        boolean isShooing = this.shooTimer > 0? true: false;
+        boolean isShooing = this.shooTimer > 0 ? true : false;
 
-
-        /* Get the frame of the walk down animation that corresponds to the current
-           time.
-           south */
+        /*
+         * Get the frame of the walk down animation that corresponds to the current
+         * time.
+         * south
+         */
         if (dx == 0 && dy == -1) {
-            /*if (this.isStationary()) {
-                    return Textures.PLAYER_STATIONARY_DOWN;
-            }
-            else {
-                return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
-                }*/
+            /*
+             * if (this.isStationary()) {
+             * return Textures.PLAYER_STATIONARY_DOWN;
+             * }
+             * else {
+             * return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+             * }
+             */
 
-            return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING, Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN, Animations.CHARACTER_SHOVEL_DOWN);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING,
+                    Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN, Animations.CHARACTER_SHOVEL_DOWN);
         }
         // north
         else if (dx == 0 && dy == 1) {
-            /*if (this.isStationary()) {
-                return Textures.PLAYER_STATIONARY_UP;
-            }
-            else {
-                return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
-            }*/
-            return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING, Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP, Animations.CHARACTER_SHOVEL_UP);
+            /*
+             * if (this.isStationary()) {
+             * return Textures.PLAYER_STATIONARY_UP;
+             * }
+             * else {
+             * return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
+             * }
+             */
+            return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING,
+                    Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP, Animations.CHARACTER_SHOVEL_UP);
         }
         // east
         else if (dx == 1 && dy == 0) {
-            return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING, Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT, Animations.CHARACTER_SHOVEL_RIGHT);
+            return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING,
+                    Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT,
+                    Animations.CHARACTER_SHOVEL_RIGHT);
         }
         // west
         else if (dx == -1 && dy == 0) {
-            return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING, Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT, Animations.CHARACTER_SHOVEL_LEFT);
-        } 
-        else {
+            return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING,
+                    Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT, Animations.CHARACTER_SHOVEL_LEFT);
+        } else {
             return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
         }
 
     }
 
-    /* Helper method for player movement animations
+    /*
+     * Helper method for player movement animations
      */
-    public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation, Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation, TextureRegion idleTexture, Animation<TextureRegion> shovelAnimation) {
-       //animations for when player is shooing, timer added so the animations are not overriden on next frame
+    public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation,
+            Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation,
+            TextureRegion idleTexture, Animation<TextureRegion> shovelAnimation) {
+        // animations for when player is shooing, timer added so the animations are not
+        // overriden on next frame
         if (this.shooTimer > 0) {
             float localShooTime = SHOO_DURATION - shooTimer;
             return (!this.isStationary() ? shooMoveAnimation : shooAnimation).getKeyFrame(localShooTime, false);
@@ -332,11 +353,11 @@ public class Player extends MoveableObject implements Drawable {
             float localShovelTime = SHOVEL_DURATION - shovelTimer;
             return shovelAnimation.getKeyFrame(localShovelTime, false);
         }
-        //animations for when player is moving
+        // animations for when player is moving
         if (!this.isStationary()) {
             return walkAnimation.getKeyFrame(this.elapsedTime, true);
         }
-        //animations for when Player is stationary. (simple directional texture)
+        // animations for when Player is stationary. (simple directional texture)
         return idleTexture;
     }
 
@@ -364,6 +385,10 @@ public class Player extends MoveableObject implements Drawable {
 
     public boolean WantsToShooWildlifeVisitor() {
         return wantsToShooWildlifeVisitor;
+    }
+
+    public void setDemogorganTouchesPlayer(boolean demogorganTouchesPlayer) {
+        DemogorganTouchesPlayer = demogorganTouchesPlayer;
     }
 
     public void setWantsToRemoveDebris(boolean wantsToRemoveDebris) {
@@ -470,7 +495,9 @@ public class Player extends MoveableObject implements Drawable {
         this.stationary = stationary;
     }
 
-    
+    public boolean isDemogorganTouchesPlayer() {
+        return DemogorganTouchesPlayer;
+    }
 
     /**
      * Removes debris in front of the player and spawns any hidden collectibles.
@@ -508,69 +535,78 @@ public class Player extends MoveableObject implements Drawable {
             if (debrisToRemove instanceof Rock && !hasShovel()) {
                 Gdx.app.log("error", "Cannot break without shovel");
                 return;
-            }
-            else {
-            map.getDebris().remove(debrisToRemove);
-            map.getGameObjects().remove(debrisToRemove);
+            } else {
+                map.getDebris().remove(debrisToRemove);
+                map.getGameObjects().remove(debrisToRemove);
 
-            // Check if there was a hidden item inside
-            TileType hiddenItem = debrisToRemove.getHiddenItem();
+                // Check if there was a hidden item inside
+                TileType hiddenItem = debrisToRemove.getHiddenItem();
 
-            // Destroy the debris physics body
-            debrisToRemove.destroy();
-            if (hiddenItem != null) {
-
-                Collectibles collectible = null;
-                Exit exit = null;
-
-                switch (hiddenItem) {
-                    case FERTILIZER:
-                        collectible = new Fertilizer(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
-                        break;
-                    case SHOVEL:
-                        collectible = new Shovel(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
-                        break;
-                    case WATERING_CAN:
-                        collectible = new de.tum.cit.aet.valleyday.map.WateringCan(map.getWorld(),
-                                debrisToRemove.getX(), debrisToRemove.getY());
-                        break;
-                    case EXIT:
-                        exit = new Exit(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
-                        break;
-                    default:
-                        return;
+                // Destroy the debris physics body
+                debrisToRemove.destroy();
+                if ((debrisToRemove) instanceof Rock) {
+                    SoundEffects.ROCK.play();
+                } else {
+                    SoundEffects.DEBRIS.play();
                 }
+                if (hiddenItem != null) {
 
-                // Add the collectible to the map
-                if (collectible != null) {
-                    map.getCollectibles().add(collectible);
-                }
-                if (exit != null) {
-                    map.setExit(exit);
-                    map.getGameObjects().add(exit);
-                }
+                    Collectibles collectible = null;
+                    Exit exit = null;
 
-            }
+                    switch (hiddenItem) {
+                        case FERTILIZER:
+                            collectible = new Fertilizer(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                            break;
+                        case SHOVEL:
+                            collectible = new Shovel(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                            break;
+                        case WATERING_CAN:
+                            collectible = new de.tum.cit.aet.valleyday.map.WateringCan(map.getWorld(),
+                                    debrisToRemove.getX(), debrisToRemove.getY());
+                            break;
+                        case EXIT:
+                            exit = new Exit(map.getWorld(), debrisToRemove.getX(), debrisToRemove.getY());
+                            break;
+                        default:
+                            return;
+                    }
+
+                    // Add the collectible to the map
+                    if (collectible != null) {
+                        map.getCollectibles().add(collectible);
+                    }
+                    if (exit != null) {
+                        map.setExit(exit);
+                        map.getGameObjects().add(exit);
+                    }
+
+                }
             }
         }
 
-       /*  //logic to clear rocks
-        Rock rockToRemove = null;
-        for (Rock rock : map.getRocks()) {
-
-            // Check if debris is within 0.5 tiles of the target position (but not exactly
-            // on it)
-            if ((Math.abs(rock.getX() - targetX) < 0.5f && Math.abs(rock.getX() - targetX) >= 0) &&
-                    (Math.abs(rock.getY() - targetY) < 0.5f && Math.abs(rock.getY() - targetY) >= 0)) {
-                rockToRemove = rock;
-                break;
-            }
-        }
-
-        if (rockToRemove != null &&  hasShovel()) {
-            map.getDebris().remove(rockToRemove);
-            map.getGameObjects().remove(rockToRemove);
-        }*/
+        /*
+         * //logic to clear rocks
+         * Rock rockToRemove = null;
+         * for (Rock rock : map.getRocks()) {
+         * 
+         * // Check if debris is within 0.5 tiles of the target position (but not
+         * exactly
+         * // on it)
+         * if ((Math.abs(rock.getX() - targetX) < 0.5f && Math.abs(rock.getX() -
+         * targetX) >= 0) &&
+         * (Math.abs(rock.getY() - targetY) < 0.5f && Math.abs(rock.getY() - targetY) >=
+         * 0)) {
+         * rockToRemove = rock;
+         * break;
+         * }
+         * }
+         * 
+         * if (rockToRemove != null && hasShovel()) {
+         * map.getDebris().remove(rockToRemove);
+         * map.getGameObjects().remove(rockToRemove);
+         * }
+         */
     }
 
     public void shoo(GameMap map) {
@@ -647,6 +683,7 @@ public class Player extends MoveableObject implements Drawable {
             map.getWildlife().remove(shooedWildlifeVisitor);
             map.getGameObjects().remove(shooedWildlifeVisitor);
             shooedWildlifeVisitor.destroy();
+            SoundEffects.SHOOO.play();
         }
     }
 
@@ -703,6 +740,7 @@ public class Player extends MoveableObject implements Drawable {
 
                 // remove from gameMap and destroy hitbox/body
                 iterator.remove();
+                SoundEffects.COLLECTIBLES.play();
                 collectible.destroy();
             }
         }
@@ -736,6 +774,7 @@ public class Player extends MoveableObject implements Drawable {
             if (cropFound.getCropState() == CropStates.MATURE) {
                 // harvest procedure
                 map.getGameObjects().remove(cropFound);
+                SoundEffects.HARVEST.play();
                 map.getCrops().remove(cropFound);
                 found.destroy();
                 numOfCropsHarvested++;
@@ -746,6 +785,7 @@ public class Player extends MoveableObject implements Drawable {
         // target tile is empty, we can plant a seed.
         else if (found == null) {
             Crops crop = new Crops(map.getWorld(), targetX, targetY);
+            SoundEffects.PLANT.play();
             map.getCrops().add(crop);
             map.getGameObjects().add(crop);
         }

@@ -10,6 +10,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Coordinate;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.MapLoader;
@@ -76,7 +77,7 @@ public class ValleyDayGame extends Game {
         this.map = new GameMap(this, new java.util.HashMap<>()); // Create a new game map (you should change this to
                                                                  // load the map from a file
         // instead)
-        //MusicTrack.BACKGROUND.play(); // Play some background music
+        MusicTrack.BACKGROUND2.play(); // Play some background music
         goToMenu(); // Navigate to the menu screen
     }
 

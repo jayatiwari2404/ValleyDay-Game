@@ -13,16 +13,21 @@ import com.badlogic.gdx.audio.Music;
  */
 public enum MusicTrack {
     
-    BACKGROUND("background.mp3", 0.2f);
+    BACKGROUND2("background2.mp3", 0.1f,true),
+    DEMOGORGAN2("demogorgan2.mp3", 0.5f,false),
+    ENDERMAN("enderman.mp3", 0.5f,true),
+    GAMEOVER("gameover.mp3", 0.4f, false);
+
     
     /** The music file owned by this variant. */
     private final Music music;
     
-    MusicTrack(String fileName, float volume) {
+    MusicTrack(String fileName, float volume, boolean looping) {
         this.music = Gdx.audio.newMusic(Gdx.files.internal("audio/" + fileName));
-        this.music.setLooping(true);
+        this.music.setLooping(looping);
         this.music.setVolume(volume);
     }
+    
     
     /**
      * Play this music track.

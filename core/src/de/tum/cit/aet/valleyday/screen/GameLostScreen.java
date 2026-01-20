@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Player;
 
 public class GameLostScreen implements Screen {
@@ -37,7 +38,11 @@ public class GameLostScreen implements Screen {
         if (player.isWildlifeTouchesPlayer()) {
             // Add a label as a title
             table.add(new Label("Oops! The chickens aren't so friendly!", game.getSkin(), "title")).padBottom(80).row();
-        } else if (player.isRanOutOfTime()) {
+        }
+        else if(player.isDemogorganTouchesPlayer()){
+            table.add(new Label("Beware of the Upside Down", game.getSkin(), "title")).padBottom(80).row();
+        }
+         else if (player.isRanOutOfTime()) {
             table.add(new Label("Oops, You gotta be faster!", game.getSkin(), "title")).padBottom(80).row();
         } else {
             // Fallback in case neither flag is set
@@ -53,6 +58,7 @@ public class GameLostScreen implements Screen {
                 game.goToMenu();// Change to the game screen when button is pressed
             }
         });
+        MusicTrack.GAMEOVER.play();
 
     }
 

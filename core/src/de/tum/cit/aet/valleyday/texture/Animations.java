@@ -125,8 +125,9 @@ public class Animations {
                         SpriteSheet.FARM_THINGS.at(2, 1),
                         SpriteSheet.FARM_THINGS.at(2, 2));
 
-        public static final Animation<TextureRegion> DEMOGORGAN1_WALK_RIGHT = new Animation<>(0.1f,
+        public static final Animation<TextureRegion> DEMOGORGAN1_WALK_RIGHT = new Animation<>(0.3f,
                         SpriteSheet.DEMOGORGAN1.at(1.35f, 2.25f, 5, 4),
-                        SpriteSheet.DEMOGORGAN1.at(5.5f, 2.25f, 5, 4),
-                        SpriteSheet.DEMOGORGAN2.at(10, 2.25f, 5, 4));                        
+                        SpriteSheet.DEMOGORGAN1.at(5.5f, 2.25f, 5, 4));
+                        //SpriteSheet.DEMOGORGAN2.at(12f, 2f, 3.5f, 4f),
+                        //SpriteSheet.DEMOGORGAN2.at(12f, 26.5f, 3.5f, 4f)); 
 }
