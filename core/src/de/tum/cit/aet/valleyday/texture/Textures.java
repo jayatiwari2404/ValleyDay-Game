@@ -53,4 +53,10 @@ public class Textures {
 
     public static final TextureRegion HUT = SpriteSheet.FARM_THINGS.at(5, 5, 2, 2);
 
+    public static final TextureRegion BADGES_GOLD = SpriteSheet.BADGES.at(10.5f, 2.5f, 7.5f,8.5f);
+
+    public static final TextureRegion BADGES_SILVER = SpriteSheet.BADGES.at(10.5f, 13.5f, 7.5f,8.5f);
+
+    public static final TextureRegion BADGES_BRONZE = SpriteSheet.BADGES.at(10.5f, 24.5f, 7.5f,8.5f);
+
 }

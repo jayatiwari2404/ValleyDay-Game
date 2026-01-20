@@ -4,8 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -36,7 +38,21 @@ public class GameWonScreen implements Screen {
 
         // Add a label as a title
         table.add(new Label("Look at you! you've won the game", game.getSkin(), "title")).padBottom(80).row();
-       MusicTrack.ENDERMAN.play();
+
+        // Get the TextureRegion from the player class
+        TextureRegion badge = player.badgesSystem();
+
+        //wrap the texture in an image so the stage can draw it as otherwise it is not possible
+        Image badgeImage = new Image(badge);
+
+        // Add to table, you can set a specific size here (e.g., 128x128 pixels)
+        table.add(badgeImage).size(150,150).padBottom(80).row();
+
+        table.add(new Label("Total Score: " + player.scoringSystem(), game.getSkin(), "title")).padBottom(80).row();
+        
+
+        MusicTrack.ENDERMAN.play();
+        MusicTrack.BACKGROUND2.stop();
 
         // Create and add a button to go to the game screen
         TextButton goToMenuButton = new TextButton("Go to Menu", game.getSkin());
@@ -45,6 +61,8 @@ public class GameWonScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();// Change to the game screen when button is pressed
+                MusicTrack.ENDERMAN.stop();
+                MusicTrack.BACKGROUND2.play();
             }
         });
 

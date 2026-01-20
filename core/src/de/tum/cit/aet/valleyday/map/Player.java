@@ -52,7 +52,7 @@ public class Player extends MoveableObject implements Drawable {
     private boolean timeOver = false;
 
     // time until sunset
-    private float sunsetCountdown = 500;
+    private float sunsetCountdown = 300;
 
     // number of watering cans collected
     private int counterWateringCans = 0;
@@ -679,7 +679,7 @@ public class Player extends MoveableObject implements Drawable {
 
         // remove the shooedwildlifevisitor from GameMap.
         // destroy the shooedwildlifevisitor from GameScreen.
-        if (shooedWildlifeVisitor != null && debrisExists == false) {
+        if (shooedWildlifeVisitor != null && debrisExists == false && !(shooedWildlifeVisitor instanceof Demogorgan)) {
             map.getWildlife().remove(shooedWildlifeVisitor);
             map.getGameObjects().remove(shooedWildlifeVisitor);
             shooedWildlifeVisitor.destroy();
@@ -790,47 +790,33 @@ public class Player extends MoveableObject implements Drawable {
             map.getGameObjects().add(crop);
         }
     }
-    // 1. Calculate the target tile by rounding the float coordinates
-    /*
-     * // Adding facingDirection moves the 'focus' one tile forward
-     * int targetX = Math.round(this.getX() + facingDirection.x);
-     * int targetY = Math.round(this.getY() + facingDirection.y);
-     * 
-     * GameObject occupant = null;
-     * 
-     * // 2. Search EVERY object to see if anything is on that specific tile
-     * for (GameObject gameObject : map.getGameObjects()) {
-     * // We round the object's position too, in case it's at 2.00001 or 1.9999
-     * if (Math.round(gameObject.getX()) == targetX && Math.round(gameObject.getY())
-     * == targetY) {
-     * occupant = gameObject;
-     * break; // Found something, no need to keep looking
-     * }
-     * }
-     * 
-     * // 3. Handle Harvest vs. Plant
-     * if (occupant instanceof Crops crop) {
-     * if (crop.getCropState() == CropStates.MATURE) {
-     * map.getGameObjects().remove(crop);
-     * map.getCrops().remove(crop);
-     * crop.destroy();
-     * Gdx.app.log("FARMING", "Harvested mature crop at " + targetX + ", " +
-     * targetY);
-     * } else {
-     * Gdx.app.log("FARMING", "Crop is still growing...");
-     * }
-     * }
-     * else if (occupant == null) {
-     * // 4. Only plant if the tile was completely empty
-     * Crops newCrop = new Crops(map.getWorld(), targetX, targetY);
-     * map.getCrops().add(newCrop);
-     * map.getGameObjects().add(newCrop);
-     * Gdx.app.log("FARMING", "Planted new crop at " + targetX + ", " + targetY);
-     * }
-     * else {
-     * Gdx.app.log("FARMING", "Blocked by " + occupant.getClass().getSimpleName());
-     * }
-     * }
-     */
 
-}
+    public int scoringSystem(){
+        int eachCropPoint = 100;
+        int eachExtraSec = 200;
+        int cropHarvestingScore;
+        int timeScore;
+        int finalScore;
+
+        cropHarvestingScore = (this.numOfCropsHarvested - this.harvestQuota) * eachCropPoint;
+
+        timeScore = (int) (this.sunsetCountdown - this.elapsedTime) * eachExtraSec;
+
+        finalScore = cropHarvestingScore + timeScore;
+
+        return finalScore;
+
+        }
+    public TextureRegion badgesSystem(){
+        int difference = this.numOfCropsHarvested - this.harvestQuota;
+        if(difference > this.harvestQuota * 1.5 && difference <= this.harvestQuota * 2){
+            return Textures.BADGES_BRONZE;
+        }
+        else if(difference > this.harvestQuota * 2 && difference <= this.harvestQuota * 3){
+            return Textures.BADGES_SILVER;
+        }
+        else {
+            return Textures.BADGES_GOLD;
+        }
+    }
+    }
