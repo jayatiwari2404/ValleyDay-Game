@@ -82,6 +82,12 @@ public class GameMap {
 
     private Hut hut;
 
+    private boolean raining = false;
+
+    private float rainTimer = 0;
+
+    private final float maxRainTimer = 15;
+
     // private final List<Rock> rocks = new ArrayList<>();
 
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
@@ -175,6 +181,7 @@ public class GameMap {
                 case WILDLIFE_VISITOR -> {
                     WildlifeVisitors wildlifeVisitor = new Chicken(world, c.getX(), c.getY());
                     wildlife.add(wildlifeVisitor);
+                    System.out.println("chicken created in (" +  c.getX() +  ", " +  c.getY() + ")");
                     gameObjects.add(wildlifeVisitor);
                 }
                 case EXIT -> {
@@ -345,6 +352,30 @@ public class GameMap {
         this.getDemogorgan().attackPlayer(this);
         }
 
+
+        //tick method for Rain and it's effect on the growth of the crops
+        if(this.raining == false){
+            for(Crops crop : this.getCrops()){
+                crop.setCropGrowthSpeed(1);
+            }
+            float random = MathUtils.random();
+            if(random <= 0.0005){
+                this.raining = true;
+                this.rainTimer = 0;
+            }
+            
+        }
+        if(this.raining == true){
+            for(Crops crop : this.getCrops()){
+                crop.setCropGrowthSpeed(2);
+            }
+            this.rainTimer += frameTime;
+            if(this.rainTimer >= this.maxRainTimer){
+                this.raining = false;
+            }
+
+        }
+
         doPhysicsStep(frameTime);
 
         // calls removeCollectible method to collect collectibles when collision is
@@ -454,6 +485,10 @@ public class GameMap {
 
     public Hut getHut() {
         return hut;
+    }
+
+    public boolean isRaining() {
+        return raining;
     }
 
     /*

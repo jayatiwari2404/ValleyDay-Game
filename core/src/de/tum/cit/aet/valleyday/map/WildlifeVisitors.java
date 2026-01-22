@@ -94,7 +94,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
             }
         }
 
-        if (closestCrop != null && bestDistance != Float.MAX_VALUE && bestDistance < 7) {
+        if (closestCrop != null && bestDistance < 7) {
             this.targetCrop.x = closestCrop.getX();
             this.targetCrop.y = closestCrop.getY();
         }

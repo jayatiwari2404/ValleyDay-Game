@@ -15,6 +15,7 @@ public class CollisionDetector implements ContactListener {
         Object objectA = fixtureA.getBody().getUserData();
         Object objectB = fixtureB.getBody().getUserData();
 
+        
         // check if one is a player and the other is a collectible
         if (objectA instanceof Player && objectB instanceof Collectibles) {
             if (objectB instanceof Shovel && !((Player) objectA).hasShovel()) {
@@ -54,19 +55,36 @@ public class CollisionDetector implements ContactListener {
 
         // when player gets in contact with any wildlife Visitor
         if (objectA instanceof Player && objectB instanceof WildlifeVisitors) {
-            if (objectB instanceof Demogorgan) {
-                ((Player) objectA).setDemogorganTouchesPlayer(true);
-            } else {
-                ((Player) objectA).setWildlifeTouchesPlayer(true);
+
+            //recent changes
+            System.out.println("player: " + ((Player) objectA).getX() + ", " + ((Player) objectA).getY() );
+            System.out.println("Wl: " + ((WildlifeVisitors) objectB).getX() + ", " + ((WildlifeVisitors) objectB).getY() );
+
+            //we check the distance of the two objects, and make sure if it is actually colliding with the hitbox
+            float dist = (float) Math.sqrt(Math.pow(((Player)objectA).getX() - ((WildlifeVisitors)objectB).getX(), 2) + Math.pow(((Player)objectA).getY() - ((WildlifeVisitors)objectB).getY(), 2));
+            if (dist < 1.0f) { // Only die if they are actually close, not just touching hitboxes
+
+                if (objectB instanceof Demogorgan) {
+                    ((Player) objectA).setDemogorganTouchesPlayer(true);
+                } else {
+                    ((Player) objectA).setWildlifeTouchesPlayer(true);
+                }
             }
 
         } else if (objectB instanceof Player && objectA instanceof WildlifeVisitors) {
-            if (objectA instanceof Demogorgan) {
-                ((Player) objectB).setDemogorganTouchesPlayer(true);
-            } else {
-                ((Player) objectB).setWildlifeTouchesPlayer(true);
-            }
 
+            //recent changes
+            System.out.println("player: " + ((Player) objectB).getX() + ", " + ((Player) objectB).getY() );
+            System.out.println("Wl: " + ((WildlifeVisitors) objectA).getX() + ", " + ((WildlifeVisitors) objectA).getY() );
+            float dist = (float) Math.sqrt(Math.pow(((WildlifeVisitors)objectA).getX() - ((Player)objectB).getX(), 2) + Math.pow(((WildlifeVisitors)objectA).getY() - ((Player)objectB).getY(), 2));
+            if (dist < 1.0f) { // Only die if they are actually close, not just touching hitboxes
+
+                if (objectA instanceof Demogorgan) {
+                    ((Player) objectB).setDemogorganTouchesPlayer(true);
+                } else {
+                    ((Player) objectB).setWildlifeTouchesPlayer(true);
+                }
+            }
         }
 
         /*
@@ -81,6 +99,7 @@ public class CollisionDetector implements ContactListener {
             }
         }
         // not sure if necessary since player will always be the one initiating
+
         // collision with exit hitbox
         if (objectB instanceof Player && objectA instanceof Exit) {
             // check if quota fullfilled, meaning exit has been unlocked

@@ -24,6 +24,8 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
     private boolean destroyCrop = false;
 
+    private float cropGrowthSpeed;
+
     /*
      * Total time elapsed since the game started. We use this for calculating
      * the time required in each cropgrowth phase and changing the harvest behavior
@@ -116,9 +118,15 @@ import de.tum.cit.aet.valleyday.texture.Textures;
      */
     @Override
     public void tick(float frameTime) {
+        if(this.cropGrowthSpeed == 1){
         this.elapsedTime += frameTime;
+        }
+        else{
+            this.elapsedTime += frameTime *cropGrowthSpeed;
+        }
 
-        if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SEED) {
+
+        if (this.elapsedTime >= 10&& this.getCropState() == CropStates.SEED) {
             this.setCropState(CropStates.SPROUT);
             this.elapsedTime = 0;
         } else if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SPROUT) {
@@ -152,4 +160,13 @@ import de.tum.cit.aet.valleyday.texture.Textures;
     public void setCropState(CropStates cropState) {
         this.cropState = cropState;
     }
+
+    public float getCropGrowthSpeed() {
+        return cropGrowthSpeed;
+    }
+
+    public void setCropGrowthSpeed(float cropGrowthSpeed) {
+        this.cropGrowthSpeed = cropGrowthSpeed;
+    }
+
 }

@@ -809,10 +809,10 @@ public class Player extends MoveableObject implements Drawable {
         }
     public TextureRegion badgesSystem(){
         int difference = this.numOfCropsHarvested - this.harvestQuota;
-        if(difference > this.harvestQuota * 1.5 && difference <= this.harvestQuota * 2){
+        if(this.scoringSystem() <= 35000){
             return Textures.BADGES_BRONZE;
         }
-        else if(difference > this.harvestQuota * 2 && difference <= this.harvestQuota * 3){
+        else if(this.scoringSystem() > 35000 && this.scoringSystem() <= 50000){
             return Textures.BADGES_SILVER;
         }
         else {

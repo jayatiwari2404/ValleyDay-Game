@@ -18,6 +18,7 @@ import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Grass;
 import de.tum.cit.aet.valleyday.map.Player;
+import de.tum.cit.aet.valleyday.map.Rain;
 import de.tum.cit.aet.valleyday.map.WildlifeVisitors;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -49,6 +50,7 @@ public class GameScreen implements Screen {
     private final GameMap map;
     private final Hud hud;
     private final OrthographicCamera mapCamera;
+    private final Rain rain;
 
     /**
      * Constructor for GameScreen. Sets up the camera and font.
@@ -63,8 +65,7 @@ public class GameScreen implements Screen {
         // Create and configure the camera for the game view
         this.mapCamera = new OrthographicCamera();
         this.mapCamera.setToOrtho(false);
-
-        
+        this.rain = new Rain();    
     }
     
     /**
@@ -87,6 +88,10 @@ public class GameScreen implements Screen {
         
         // Update the map state
         map.tick(frameTime);
+        
+        //update the state of the rain
+        rain.tick(frameTime);
+
         
         // Update the camera
         updateCamera();
@@ -190,6 +195,17 @@ public class GameScreen implements Screen {
         }
 
 
+        //Render the rain on the screen 
+        if(map.isRaining() == true){
+            this.rain.setRaining(true);
+        }
+        else{
+            this.rain.setRaining(false);
+        }
+        float screenLeft = (mapCamera.position.x - Gdx.graphics.getWidth()/2);
+        float screenBottom =  (mapCamera.position.y - Gdx.graphics.getHeight()/2);
+        rain.draw(spriteBatch, screenLeft, screenBottom);
+        
         
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();
