@@ -12,7 +12,6 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
 
-import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.audio.SoundEffects;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
@@ -799,14 +798,13 @@ public class Player extends MoveableObject implements Drawable {
         int finalScore;
 
         cropHarvestingScore = (this.numOfCropsHarvested - this.harvestQuota) * eachCropPoint;
-
         timeScore = (int) (this.sunsetCountdown - this.elapsedTime) * eachExtraSec;
-
         finalScore = cropHarvestingScore + timeScore;
-
+        
         return finalScore;
-
         }
+
+
     public TextureRegion badgesSystem(){
         int difference = this.numOfCropsHarvested - this.harvestQuota;
         if(this.scoringSystem() <= 35000){

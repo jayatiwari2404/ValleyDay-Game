@@ -45,7 +45,9 @@ public enum SpriteSheet {
 
     DEMOGORGAN2("Demogorgan2.png", 16, 32),
     BADGES("badges.png", 16, 19),
-    RAIN("rain.png", 16, 16);
+    RAIN("rain.png", 16, 16),
+    FOG("fognb.png", 16, 16),
+    SCARECROW("scarecrow.png", 16, 16);
 
 
     

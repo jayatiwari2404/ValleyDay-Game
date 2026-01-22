@@ -2,6 +2,7 @@ package de.tum.cit.aet.valleyday.map;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -13,7 +14,8 @@ import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
-import de.tum.cit.aet.valleyday.texture.Animations;
+import static de.tum.cit.aet.valleyday.map.GameObject.getEDistance;
+
 
 /**
  * Represents the game map.
@@ -78,15 +80,23 @@ public class GameMap {
 
     private final List<Crops> crops = new ArrayList<>();
 
+    private final List<Fog> fogOfWar = new ArrayList<>();
+
     private Demogorgan demogorgan;
 
     private Hut hut;
+
+    private ScareCrow scareCrow;
 
     private boolean raining = false;
 
     private float rainTimer = 0;
 
     private final float maxRainTimer = 15;
+
+    private boolean fogOfWarOff = true;
+
+
 
     // private final List<Rock> rocks = new ArrayList<>();
 
@@ -142,6 +152,16 @@ public class GameMap {
             }
         }
 
+        // Bonus -- FogOfWar generation: Fill the world with a layer of fog
+
+        if (fogOfWarOff == false) {
+            for (int i = 0; i <= xLargest; i++) {
+                for (int j = 0; j <= yLargest; j++) {
+                    this.fogOfWar.add(new Fog(i, j));
+                }
+            }
+    }
+
         //// Object Spawning: Iterate through parsed data to place specific custom
         //// tiles/Objects
         for (Map.Entry<Coordinate, Integer> entry : parsedMap.entrySet()) {
@@ -162,13 +182,16 @@ public class GameMap {
                 }
                 case DEBRIS -> {
                     float weightage = MathUtils.random();
-                    if (weightage > 0.05) {
+                    if (weightage > 0.10) {
                         Debris d = new Debris(world, c.getX(), c.getY());
                         debris.add(d);
                         gameObjects.add(d);
                     } else if (weightage <= 0.05 && this.getHut() == null) {
                         this.hut = new Hut(world, c.getX(), c.getY());
                         this.gameObjects.add(this.hut);
+                    } else if (weightage > 0.05 && weightage <= 0.10 && this.scareCrow == null) {
+                        this.scareCrow = new ScareCrow(world, c.getX(), c.getY());
+                        this.gameObjects.add(this.scareCrow);
                     } else {
                         Rock d = new Rock(world, c.getX(), c.getY());
                         debris.add(d);
@@ -363,7 +386,6 @@ public class GameMap {
                 this.raining = true;
                 this.rainTimer = 0;
             }
-            
         }
         if(this.raining == true){
             for(Crops crop : this.getCrops()){
@@ -373,8 +395,18 @@ public class GameMap {
             if(this.rainTimer >= this.maxRainTimer){
                 this.raining = false;
             }
-
         }
+
+        /*Clear fog of war as Player explores the map */
+        Iterator<Fog> fogIterator = this.getFogOfWar().iterator();
+
+        while (fogIterator.hasNext()) {
+            Fog fog = fogIterator.next();
+            if (getEDistance(fog, this.player) <= 2f) {
+                fogIterator.remove();
+            }
+        }
+
 
         doPhysicsStep(frameTime);
 
@@ -490,6 +522,16 @@ public class GameMap {
     public boolean isRaining() {
         return raining;
     }
+
+     public List<Fog> getFogOfWar() {
+        return fogOfWar;
+    }
+
+     public ScareCrow getScareCrow() {
+         return scareCrow;
+     }
+
+    
 
     /*
      * public List<Rock> getRocks() {

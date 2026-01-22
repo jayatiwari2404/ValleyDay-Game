@@ -46,7 +46,7 @@ public abstract class GameObject implements Drawable {
     public abstract TextureRegion getCurrentAppearance();
 
     //helper method to find distance between two objects
-    public static float getEDistance(GameObject A, GameObject B) {
+    public static float getEDistance(Drawable A, Drawable B) {
         float diffX = A.getX() - B.getX();
         float diffY = A.getY() - B.getY();
         return (float) Math.sqrt(diffX * diffX + diffY * diffY);

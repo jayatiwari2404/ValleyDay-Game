@@ -15,6 +15,7 @@ import de.tum.cit.aet.valleyday.map.Crops;
 import de.tum.cit.aet.valleyday.map.Debris;
 import de.tum.cit.aet.valleyday.map.Demogorgan;
 import de.tum.cit.aet.valleyday.map.Fence;
+import de.tum.cit.aet.valleyday.map.Fog;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Grass;
 import de.tum.cit.aet.valleyday.map.Player;
@@ -193,6 +194,17 @@ public class GameScreen implements Screen {
         if(map.getHut() != null){
         draw(spriteBatch, map.getHut());
         }
+        if(map.getScareCrow() != null) {
+            draw(spriteBatch, map.getScareCrow());
+        }
+
+
+
+        //Render the fog at the end so nothing is visible to the player
+        for (Fog fog: map.getFogOfWar()) {
+            draw(spriteBatch, fog);
+        }
+        
 
 
         //Render the rain on the screen 
@@ -233,6 +245,10 @@ public class GameScreen implements Screen {
         }
         else if(drawable instanceof Demogorgan){
             spriteBatch.draw(texture, x, y, width*2, height*3); 
+        }
+        else if (drawable instanceof Fog) {
+            // multiply by 1.5 to ensure there's no spaces/gaps between fog
+            spriteBatch.draw(texture, x, y, width*1.5f, height*1.5f);
         }
         else{
         spriteBatch.draw(texture, x, y, width, height);

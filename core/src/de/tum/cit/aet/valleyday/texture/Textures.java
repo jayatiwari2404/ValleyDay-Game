@@ -59,4 +59,8 @@ public class Textures {
 
     public static final TextureRegion BADGES_BRONZE = SpriteSheet.BADGES.at(10.5f, 24.5f, 7.5f,8.5f);
 
+    public static final TextureRegion FOG = SpriteSheet.FOG.at(1,1, 7f, 7f);
+
+     public static final TextureRegion SCARECROW = SpriteSheet.SCARECROW.at(5, 7, 9.5f, 13.5f);
+
 }

@@ -63,6 +63,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
             float xVelocity = (this.getX() - targetCrop.x < 0 ? 1: -1)*speed;
             // If animal is below crop, move up (+1). If above, move down (-1).
             float yVelocity = (this.getY() - targetCrop.y < 0 ? 1: -1)*speed;
+
             this.hitbox.setLinearVelocity(xVelocity, yVelocity);
         }
         
@@ -79,17 +80,32 @@ public abstract class WildlifeVisitors extends MoveableObject {
         }
     }
 
-    //Method for intelligiant wildlife behaviour
+    //Method for intelligiant wildlife behaviour (bonus)
     public void getMovementDirection(GameMap map) {
+
+        //Check if close to scare crow
+        if (map.getScareCrow() != null && getEDistance(this, map.getScareCrow()) < 3) {
+            float runX = ((this.getX() - map.getScareCrow().getX() < 0) ? -1 : 1)*speed;
+            float runY = ((this.getY() - map.getScareCrow().getY() < 0) ? -1 : 1)*speed;
+            this.hitbox.setLinearVelocity(runX, runY);
+            this.targetCrop.x = 0;
+            this.targetCrop.y = 0;
+            this.movementTimer = MathUtils.random(1f, 4f);
+            return;
+        }
+
+
         Crops closestCrop = null;
         float bestDistance = Float.MAX_VALUE;
 
         for (Crops crop: map.getCrops()) {
             if (crop.getCropState() == CropStates.MATURE) {
-                //check euclidean distance
+                //check euclidean distance. also check distance between crop and scarecrow
                 if (getEDistance(this, crop) < bestDistance) {
-                    closestCrop = crop;
-                    bestDistance = getEDistance(this, crop);
+                    if (map.getScareCrow() != null && getEDistance(map.getScareCrow(), crop) > 4) {
+                        closestCrop = crop;
+                        bestDistance = getEDistance(this, crop);
+                    }
                 }
             }
         }
@@ -103,6 +119,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
             this.targetCrop.y = 0;
         }
     }
+    
 
     public float getElapsedTime() {
         return this.elapsedTime;
