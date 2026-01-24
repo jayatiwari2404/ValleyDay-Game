@@ -16,7 +16,8 @@ public enum MusicTrack {
     BACKGROUND2("background2.mp3", 0.1f,true),
     DEMOGORGAN2("demogorgan2.mp3", 0.5f,false),
     ENDERMAN("enderman.mp3", 0.5f,true),
-    GAMEOVER("gameover.mp3", 0.4f, false);
+    GAMEOVER("gameover.mp3", 0.4f, false),
+    STRANGERTHINGS("strangerThings.mp3", 0.7f, true);
 
     
     /** The music file owned by this variant. */

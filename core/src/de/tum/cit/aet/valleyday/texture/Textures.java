@@ -63,4 +63,6 @@ public class Textures {
 
      public static final TextureRegion SCARECROW = SpriteSheet.SCARECROW.at(5, 7, 9.5f, 13.5f);
 
+     public static final TextureRegion PUMBAA = SpriteSheet.CREATURES.at(18, 1);
+
 }

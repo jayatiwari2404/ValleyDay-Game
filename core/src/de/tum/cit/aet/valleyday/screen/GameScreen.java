@@ -164,16 +164,16 @@ public class GameScreen implements Screen {
             draw(spriteBatch, grass);
         }
 
+        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
+            draw(spriteBatch, wildlifeVisitor);
+        }
+
         for(Debris debris: map.getDebris()){
             draw(spriteBatch, debris);
         }
         for (Fence fence: map.getFences()){
             draw(spriteBatch, fence);
         }
-        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
-            draw(spriteBatch, wildlifeVisitor);
-        }
-        draw (spriteBatch, map.getPlayer());
 
         //null check : because exit will only exits after we clear the debris on it 
         if(map.getExit() != null){
@@ -194,6 +194,9 @@ public class GameScreen implements Screen {
         if(map.getHut() != null){
         draw(spriteBatch, map.getHut());
         }
+
+        draw (spriteBatch, map.getPlayer());
+        
         if(map.getScareCrow() != null) {
             draw(spriteBatch, map.getScareCrow());
         }

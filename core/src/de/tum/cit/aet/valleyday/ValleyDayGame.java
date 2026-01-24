@@ -1,6 +1,7 @@
 package de.tum.cit.aet.valleyday;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import com.badlogic.gdx.Game;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Array;
 
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Coordinate;
@@ -54,6 +56,24 @@ public class ValleyDayGame extends Game {
      */
     private GameMap map;
 
+
+    //Custome continueAfterLoDING FLAG -flag for multiday progression system
+    private boolean continueAfterLoading = false;
+
+
+    //attribute to track the game in multiday  game
+    private int levels;
+
+    //list which consist of the multiday Game levels
+    //private List<FileHandle> gameLevels;
+
+    //arrays for multiday game levels
+    private FileHandle[] gameLevels = {
+        new FileHandle("maps/map-1.properties"),
+        new FileHandle("maps/map-4.properties"),
+        new FileHandle("maps/map-5.properties"),
+    };
+
     /**
      * Constructor for ValleyDayGame.
      *
@@ -92,7 +112,9 @@ public class ValleyDayGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
+        
         this.setScreen(new GameScreen(this)); // Set the current screen to GameScreen
+        
     }
 
     //Switches to GameLost screen
@@ -119,6 +141,15 @@ public class ValleyDayGame extends Game {
     public GameMap getMap() {
         return map;
     }
+
+        public boolean isContinueAfterLoading() {
+        return continueAfterLoading;
+    }
+
+    public void setContinueAfterLoading(boolean continueAfterLoading) {
+        this.continueAfterLoading = continueAfterLoading;
+    }
+
 
     /**
      * Switches to the given screen and disposes of the previous screen.
@@ -168,7 +199,7 @@ public class ValleyDayGame extends Game {
         // filter by the type of file(filetype)- text/plain is a filter any file that
         // contains only basic characters
         // without any special formatting. (eg : bold text or color)
-        settings.mimeFilter = null;
+        settings.mimeFilter = "Text/plain";
 
         // set the starting directory for the file picker
         fileChooser.chooseFile(settings, new NativeFileChooserCallback() {
@@ -186,10 +217,13 @@ public class ValleyDayGame extends Game {
                     // here we have created a new GameMap with the data from parsedMap
                     map = new GameMap(ValleyDayGame.this, parsedMap);
                     goToGame();
+                    continueAfterLoading = true;
                 } catch (IOException e) {
                     Gdx.app.error("MapLoader", "failed to load maps : " + e.getMessage());
                 }
             }
+
+    
 
             // If the user cancels the filechoosing operation
             @Override
@@ -204,6 +238,31 @@ public class ValleyDayGame extends Game {
             }
         });
 
+    }
+
+    public void multidayGame(int levels){
+        try {
+
+            Map<Coordinate, Integer> parsedMap = MapLoader.mapLoader(gameLevels[levels - 1]);
+            map = new GameMap(ValleyDayGame.this, parsedMap);
+            goToGame();
+        } 
+        
+        catch (IOException e) {
+            Gdx.app.error("MapLoader", "failed to load maps : " + e.getMessage());
+        }
+
+     
+
+    }
+
+
+    public void setLevels(int levels) {
+        this.levels = levels;
+    }
+
+    public int getLevels() {
+        return levels;
     }
 
     public void continueGame() {

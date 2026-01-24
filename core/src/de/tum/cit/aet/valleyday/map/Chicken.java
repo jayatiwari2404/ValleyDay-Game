@@ -8,6 +8,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
 /** Specific implementation of a WildlifeVisitor representing a Chicken. */
 public class Chicken extends WildlifeVisitors{
+    
     public Chicken(World world, float x, float y) {
         super(world, x, y);
     }

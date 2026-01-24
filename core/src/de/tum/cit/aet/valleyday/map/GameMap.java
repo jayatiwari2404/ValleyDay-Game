@@ -16,7 +16,6 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import static de.tum.cit.aet.valleyday.map.GameObject.getEDistance;
 
-
 /**
  * Represents the game map.
  * Holds all the objects and entities in the game.
@@ -94,9 +93,7 @@ public class GameMap {
 
     private final float maxRainTimer = 15;
 
-    private boolean fogOfWarOff = true;
-
-
+    private boolean fogOfWarOff = false;
 
     // private final List<Rock> rocks = new ArrayList<>();
 
@@ -160,7 +157,7 @@ public class GameMap {
                     this.fogOfWar.add(new Fog(i, j));
                 }
             }
-    }
+        }
 
         //// Object Spawning: Iterate through parsed data to place specific custom
         //// tiles/Objects
@@ -200,12 +197,23 @@ public class GameMap {
                 }
                 case ENTRANCE -> {
                     tempPlayer = new Player(world, c.getX(), c.getY());
+                    System.out.println("player spawns here" + c.getX() + ", " + c.getY());
                 }
                 case WILDLIFE_VISITOR -> {
-                    WildlifeVisitors wildlifeVisitor = new Chicken(world, c.getX(), c.getY());
-                    wildlife.add(wildlifeVisitor);
-                    System.out.println("chicken created in (" +  c.getX() +  ", " +  c.getY() + ")");
-                    gameObjects.add(wildlifeVisitor);
+                    float random = MathUtils.random();
+                    if (random > 0.1) {
+                        WildlifeVisitors wildlifeVisitor = new Chicken(world, c.getX(), c.getY());
+                        System.out.println("chicken created in (" + c.getX() + ", " + c.getY() + ")");
+                        wildlife.add(wildlifeVisitor);
+                        gameObjects.add(wildlifeVisitor);
+                    } else {
+                        WildlifeVisitors wildlifeVisitor = new Pumbaa(world, c.getX(), c.getY());
+                        System.out.println("Pumba created at (" + c.getX() + ", " + c.getY() + ")");
+                        wildlife.add(wildlifeVisitor);
+                        gameObjects.add(wildlifeVisitor);
+
+                    }
+
                 }
                 case EXIT -> {
                     tempExit = new Debris(world, c.getX(), c.getY());
@@ -236,8 +244,26 @@ public class GameMap {
 
         // Safety: Fallback if the map file is missing an ENTRANCE (ID 2)
         if (tempPlayer == null) {
-            Gdx.app.error("GameMap", "No Entrance found in map file! Spawning player at (0,0).");
-            this.player = new Player(this.world, 0, 0);
+            // takes random x and y position and tries to assign player to this position if
+            // there empty soil
+            while (tempPlayer == null) {
+                boolean occupied = false;
+                int x = MathUtils.random(0, xLargest);
+                int y = MathUtils.random(0, yLargest);
+                for (GameObject object : this.getGameObjects()) {
+                    if ((object.getX() == x) && (object.getY() == y)) {
+                        occupied = true;
+                        break;
+                    }
+                }
+                if (occupied == false) {
+                    tempPlayer = new Player(world, x, y);
+                    Gdx.app.error("GameMap", "No Entrance found in map file! Spawning player at.(" + tempPlayer.getX()
+                            + ", " + tempPlayer.getY() + ")");
+                }
+            }
+
+            this.player = tempPlayer;
         } else {
             this.player = tempPlayer;
         }
@@ -266,7 +292,7 @@ public class GameMap {
             this.debris.add(tempExit);
             this.gameObjects.add(tempExit);
             Gdx.app.error("gameMap",
-                    "exit will spawn at this position :(" + tempExit.getX() + ", " + tempExit.getY() + ")");
+                    "exit will spawn at this default position :(" + tempExit.getX() + ", " + tempExit.getY() + ")");
         }
 
     }
@@ -323,7 +349,7 @@ public class GameMap {
         }
 
         // gameLostScreen -> Case1: wildlifeTouchesPlayer and Case2 : ranOutOfTime
-        if (player.isWildlifeTouchesPlayer() || player.isDemogorganTouchesPlayer()){
+        if (player.isWildlifeTouchesPlayer() || player.isDemogorganTouchesPlayer()) {
             game.goToGameLostScreen();
 
         }
@@ -371,33 +397,32 @@ public class GameMap {
                 this.gameObjects.add(demogorgan);
             }
         }
-        if(this.demogorgan != null){
-        this.getDemogorgan().attackPlayer(this);
+        if (this.demogorgan != null) {
+            this.getDemogorgan().attackPlayer(this);
         }
 
-
-        //tick method for Rain and it's effect on the growth of the crops
-        if(this.raining == false){
-            for(Crops crop : this.getCrops()){
+        // tick method for Rain and it's effect on the growth of the crops
+        if (this.raining == false) {
+            for (Crops crop : this.getCrops()) {
                 crop.setCropGrowthSpeed(1);
             }
             float random = MathUtils.random();
-            if(random <= 0.0005){
+            if (random <= 0.0005) {
                 this.raining = true;
                 this.rainTimer = 0;
             }
         }
-        if(this.raining == true){
-            for(Crops crop : this.getCrops()){
+        if (this.raining == true) {
+            for (Crops crop : this.getCrops()) {
                 crop.setCropGrowthSpeed(2);
             }
             this.rainTimer += frameTime;
-            if(this.rainTimer >= this.maxRainTimer){
+            if (this.rainTimer >= this.maxRainTimer) {
                 this.raining = false;
             }
         }
 
-        /*Clear fog of war as Player explores the map */
+        /* Clear fog of war as Player explores the map */
         Iterator<Fog> fogIterator = this.getFogOfWar().iterator();
 
         while (fogIterator.hasNext()) {
@@ -406,7 +431,6 @@ public class GameMap {
                 fogIterator.remove();
             }
         }
-
 
         doPhysicsStep(frameTime);
 
@@ -523,15 +547,13 @@ public class GameMap {
         return raining;
     }
 
-     public List<Fog> getFogOfWar() {
+    public List<Fog> getFogOfWar() {
         return fogOfWar;
     }
 
-     public ScareCrow getScareCrow() {
-         return scareCrow;
-     }
-
-    
+    public ScareCrow getScareCrow() {
+        return scareCrow;
+    }
 
     /*
      * public List<Rock> getRocks() {

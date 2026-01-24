@@ -38,15 +38,26 @@ public class GameLostScreen implements Screen {
         if (player.isWildlifeTouchesPlayer()) {
             // Add a label as a title
             table.add(new Label("Oops! The chickens aren't so friendly!", game.getSkin(), "title")).padBottom(80).row();
-        }
-        else if(player.isDemogorganTouchesPlayer()){
+        } else if (player.isDemogorganTouchesPlayer()) {
             table.add(new Label("Beware of the Upside Down", game.getSkin(), "title")).padBottom(80).row();
-        }
-         else if (player.isRanOutOfTime()) {
+            MusicTrack.STRANGERTHINGS.play();
+        } else if (player.isRanOutOfTime()) {
             table.add(new Label("Oops, You gotta be faster!", game.getSkin(), "title")).padBottom(80).row();
         } else {
             // Fallback in case neither flag is set
             table.add(new Label("Game Over!", game.getSkin(), "title")).padBottom(80).row();
+        }
+        if (game.getLevels() > 0) {
+            TextButton retry = new TextButton("Retry", game.getSkin());
+            table.add(retry).width(300).row();
+            retry.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    game.multidayGame(game.getLevels());
+                    MusicTrack.STRANGERTHINGS.stop();
+                    MusicTrack.BACKGROUND2.play();
+                }
+            });
         }
 
         // Create and add a button to go to the game screen
@@ -56,8 +67,11 @@ public class GameLostScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();// Change to the game screen when button is pressed
+                MusicTrack.STRANGERTHINGS.stop();
+                MusicTrack.BACKGROUND2.play();
             }
         });
+        MusicTrack.BACKGROUND2.stop();
         MusicTrack.GAMEOVER.play();
 
     }

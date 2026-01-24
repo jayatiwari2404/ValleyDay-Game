@@ -2,8 +2,10 @@ package de.tum.cit.aet.valleyday.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.maps.Map;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -15,6 +17,8 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.map.Coordinate;
+import de.tum.cit.aet.valleyday.map.MapLoader;
 
 /**
  * The MenuScreen class is responsible for displaying the main menu of the game.
@@ -24,6 +28,10 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 public class MenuScreen implements Screen {
 
     private final Stage stage;
+    private Table table;
+    private ValleyDayGame game;
+
+
 
     /**
      * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
@@ -37,14 +45,18 @@ public class MenuScreen implements Screen {
         Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
 
-        Table table = new Table(); // Create a table for layout
+        this.table = new Table(); // Create a table for layout
+        this.game = game;
         table.setFillParent(true); // Make the table fill the stage
         stage.addActor(table); // Add the table to the stage
 
-        // Add a label as a title
+        rebuild();
+
+        /* // Add a label as a title
         table.add(new Label("Crop'n Run", game.getSkin(), "title")).padBottom(80).row();
 
         // Create and add a button to go to the game screen
+        if(continueAfterLoading == true){
         TextButton goToGameButton = new TextButton("Continue", game.getSkin());
         table.add(goToGameButton).width(300).row();
         goToGameButton.addListener(new ChangeListener() {
@@ -53,6 +65,61 @@ public class MenuScreen implements Screen {
                 game.goToGame(); // Change to the game screen when button is pressed
             }
         });
+    }
+
+        /** Create and add a button to load Map from user's files 
+        * When clicked, this button triggers the system's native file chooser 
+        * to allow the user to select a map file (.properties). 
+        * The selected file is then parsed and used to initialize the game world.
+        */
+        
+/*         TextButton loadMapButton = new TextButton("Load Map", game.getSkin());
+        table.add(loadMapButton).width(300).row();
+        loadMapButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                 // open the desktop file chooser
+                game.loadMapFromChooser(); 
+                continueAfterLoading = true;
+                
+                
+            }
+        }); */ 
+    }
+
+
+    private void rebuild(){
+        table.clear();
+        // Add a label as a title
+        table.add(new Label("Crop'n Run", game.getSkin(), "title")).padBottom(80).row();
+
+        // Create and add a button to go to the game screen
+        if(game.isContinueAfterLoading()){
+        TextButton goToGameButton = new TextButton("Continue", game.getSkin());
+        table.add(goToGameButton).width(300).row();
+        goToGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToGame(); // Change to the game screen when button is pressed
+            }
+        });
+    }       
+
+        /**create and add a button to start the sequence of the multi day progression system
+         * when the player wins a game, they have the option to go to the next day/level with slightly more difficulty level
+         */
+
+        TextButton multidayButton = new TextButton("Play Multiday", game.getSkin());
+        table.add(multidayButton).width(300).row();
+        multidayButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor){
+                game.setLevels(1);
+                game.multidayGame(game.getLevels());
+                game.setContinueAfterLoading(true);
+            }
+        });
+
 
         /** Create and add a button to load Map from user's files 
         * When clicked, this button triggers the system's native file chooser 
@@ -67,8 +134,12 @@ public class MenuScreen implements Screen {
             public void changed(ChangeEvent event, Actor actor) {
                  // open the desktop file chooser
                 game.loadMapFromChooser(); 
+                rebuild();
+                game.setLevels(0);
+                
             }
         });
+
     }
 
     /**
@@ -122,6 +193,7 @@ public class MenuScreen implements Screen {
     @Override
     public void hide() {
     }
+
 
     // hfeiufufffuhffwuffhnufhuenhfuefhuefheivnduhnefuehf eufefhfeujeoeuosjdc
 

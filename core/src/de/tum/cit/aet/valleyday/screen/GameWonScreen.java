@@ -21,7 +21,7 @@ import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.Player;
 
 public class GameWonScreen implements Screen {
-     private final Stage stage;
+    private final Stage stage;
 
     public GameWonScreen(ValleyDayGame game) {
         var camera = new OrthographicCamera();
@@ -42,17 +42,33 @@ public class GameWonScreen implements Screen {
         // Get the TextureRegion from the player class
         TextureRegion badge = player.badgesSystem();
 
-        //wrap the texture in an image so the stage can draw it as otherwise it is not possible
+        // wrap the texture in an image so the stage can draw it as otherwise it is not
+        // possible
         Image badgeImage = new Image(badge);
 
         // Add to table, you can set a specific size here (e.g., 128x128 pixels)
-        table.add(badgeImage).size(150,150).padBottom(80).row();
+        table.add(badgeImage).size(150, 150).padBottom(80).row();
 
         table.add(new Label("Total Score: " + player.scoringSystem(), game.getSkin(), "title")).padBottom(80).row();
-        
 
         MusicTrack.ENDERMAN.play();
         MusicTrack.BACKGROUND2.stop();
+
+        if (game.getLevels() > 0) {
+            TextButton nextLevel = new TextButton("Next Level", game.getSkin());
+            table.add(nextLevel).width(300).row();
+            nextLevel.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    game.setLevels(game.getLevels() + 1);
+                    game.multidayGame(game.getLevels());
+                    MusicTrack.ENDERMAN.stop();
+                    MusicTrack.BACKGROUND2.play();
+                    
+                }
+            });
+
+        }
 
         // Create and add a button to go to the game screen
         TextButton goToMenuButton = new TextButton("Go to Menu", game.getSkin());

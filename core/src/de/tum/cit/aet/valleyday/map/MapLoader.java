@@ -40,7 +40,7 @@ public class MapLoader {
         String content = file.readString();
         
         //splitting the string into an array of lines, with each line in the format "x,y = type"
-        String[] allLines = content.split("\n");
+        String[] allLines = content.split("[\n; ]");
 
         int i = 0;
         while (i < allLines.length) {
