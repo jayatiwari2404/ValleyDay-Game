@@ -54,8 +54,8 @@ public class GameWonScreen implements Screen {
         MusicTrack.ENDERMAN.play();
         MusicTrack.BACKGROUND2.stop();
 
-        if (game.getLevels() > 0) {
-            TextButton nextLevel = new TextButton("Next Level", game.getSkin());
+        if (game.getLevels() > 0 && game.getLevels() < game.getGameLevels().length) {
+            TextButton nextLevel = new TextButton(((game.getLevels() < game.getGameLevels().length - 1) ? "Next Level" : "Final level"), game.getSkin());
             table.add(nextLevel).width(300).row();
             nextLevel.addListener(new ChangeListener() {
                 @Override

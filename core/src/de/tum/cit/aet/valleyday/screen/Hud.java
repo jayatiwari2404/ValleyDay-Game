@@ -41,8 +41,12 @@ public class Hud {
         // Draw the HUD elements
         font.draw(spriteBatch, "Press Esc to Pause!", 10, 30);
 
+        
+
         //sunset countdown 
-        font.draw(spriteBatch, "Sunset countdown: " + ((int) (map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) / 60) + ":" + ((int)(map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) % 60) , 10, Gdx.graphics.getHeight() - 10);
+        int timeMinutes = ((int) (map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) / 60);
+        int timeSeconds = ((int)(map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) % 60);
+        font.draw(spriteBatch, "Sunset countdown: " + timeMinutes + ":" + ((timeSeconds < 10) ? "0" + timeSeconds : timeSeconds) , 10, Gdx.graphics.getHeight() - 10);
 
         //Harvest quota
         font.draw(spriteBatch, "Harvest Quota:  " + ((int) map.getPlayer().getNumOfCropsHarvested()) +  "/" + ((int) map.getPlayer().getHarvestQuota()) ,  10, Gdx.graphics.getHeight() - 50);

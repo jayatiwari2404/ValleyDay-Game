@@ -51,7 +51,7 @@ public class Player extends MoveableObject implements Drawable {
     private boolean timeOver = false;
 
     // time until sunset
-    private float sunsetCountdown = 300;
+    private float sunsetCountdown = 260;
 
     // number of watering cans collected
     private int counterWateringCans = 0;
@@ -198,9 +198,41 @@ public class Player extends MoveableObject implements Drawable {
         float xVector = 0;
         float yVector = 0;
 
-        // handle movement
+
+
+        /*Bonus task: Diagonal movement:  */
+        //Northeast
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) && Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            xVector = (float) (speed * (1/Math.sqrt(2)));
+            yVector = (float) (speed * (1/Math.sqrt(2)));
+            this.facingDirection.set(1,0);
+        }
+
+        //Southeast
+        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            xVector = (float) (speed * (1/Math.sqrt(2)));
+            yVector = (float) (-speed * (1/Math.sqrt(2)));
+            this.facingDirection.set(1, 0);
+        }
+
+        //Southwest
+        else if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            xVector = (float) (-speed * (1/Math.sqrt(2)));
+            yVector = (float) (-speed * (1/Math.sqrt(2)));
+            this.facingDirection.set(-1, 0);
+        }
+
+        //Northwest
+        else if (Gdx.input.isKeyPressed(Input.Keys.UP) && Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            xVector = (float) (-speed * (1/Math.sqrt(2)));
+            yVector = (float) (speed * (1/Math.sqrt(2)));
+            this.facingDirection.set(-1, 0);
+        }
+        
+
+        // handle basic movement
         // north
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+        else if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
             yVector = speed;
             this.facingDirection.set(0, 1);
         }
@@ -333,6 +365,7 @@ public class Player extends MoveableObject implements Drawable {
         } else {
             return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
         }
+
 
     }
 

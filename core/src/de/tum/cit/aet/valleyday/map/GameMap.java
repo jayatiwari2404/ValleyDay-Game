@@ -555,11 +555,6 @@ public class GameMap {
         return scareCrow;
     }
 
-    /*
-     * public List<Rock> getRocks() {
-     * return rocks;
-     * }
-     */
 
     /**
      * Returns the chest on the map.
