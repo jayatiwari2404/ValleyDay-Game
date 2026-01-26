@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -809,17 +810,26 @@ public class Player extends MoveableObject implements Drawable {
                 SoundEffects.HARVEST.play();
                 map.getCrops().remove(cropFound);
                 found.destroy();
-                numOfCropsHarvested++;
+                numOfCropsHarvested += cropFound.getHarvestScore();
                 return;
                 // implement quota
             }
         }
         // target tile is empty, we can plant a seed.
         else if (found == null) {
-            Crops crop = new Crops(map.getWorld(), targetX, targetY);
+            float random = MathUtils.random();
+            Crops crop;
+            if (random < 0.3) {
+                 crop = new Pumpkin(map.getWorld(), targetX, targetY);
+            }
+            else {
+                 crop = new Crops(map.getWorld(), targetX, targetY);
+            }
             SoundEffects.PLANT.play();
+            
             map.getCrops().add(crop);
             map.getGameObjects().add(crop);
+            
         }
     }
 

@@ -9,8 +9,11 @@ public class Pumpkin extends Crops {
 
     private float elapsedTime;
 
+    //private final int harvestScore;
+
     public Pumpkin(World world, float X, float Y){
         super(world, X, Y);
+        this.setHarvestScore(2);
     }
 
     @Override
@@ -43,7 +46,7 @@ public class Pumpkin extends Crops {
         }
 
 
-        if (this.elapsedTime >= 20&& this.getCropState() == CropStates.SEED) {
+        if (this.elapsedTime >= 20 && this.getCropState() == CropStates.SEED) {
             this.setCropState(CropStates.SPROUT);
             this.elapsedTime = 0;
         } else if (this.elapsedTime >= 20 && this.getCropState() == CropStates.SPROUT) {

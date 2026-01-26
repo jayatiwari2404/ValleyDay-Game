@@ -34,6 +34,8 @@ import de.tum.cit.aet.valleyday.texture.Textures;
      */
     private float elapsedTime;
 
+    private int harvestScore;
+
     /**
      * Constructor for a crop.
      * Creates a new crop at the specified position, starting in the SEED state.
@@ -45,6 +47,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
     public Crops(World world, float x, float y) {
         super(world, x, y);
         this.cropState = CropStates.SEED;
+        harvestScore = 1;
     }
 
     /**
@@ -168,6 +171,13 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
     public void setCropGrowthSpeed(float cropGrowthSpeed) {
         this.cropGrowthSpeed = cropGrowthSpeed;
+    }
+     public int getHarvestScore() {
+        return harvestScore;
+    }
+
+    public void setHarvestScore(int harvestScore) {
+        this.harvestScore = harvestScore;
     }
 
 }
