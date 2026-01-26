@@ -60,8 +60,10 @@ public class Player extends MoveableObject implements Drawable {
     // number of fertilizers collected
     private int counterFertilizers = 0;
 
-    // Harvest quota;
+    // Harvest quota
     private final int harvestQuota = 2;
+
+    
 
     // number of crops harvested
     private int numOfCropsHarvested = 0;
@@ -821,6 +823,10 @@ public class Player extends MoveableObject implements Drawable {
             Crops crop;
             if (random < 0.3) {
                  crop = new Pumpkin(map.getWorld(), targetX, targetY);
+            }
+            else if(random >= 0.3 && random < 0.6){
+                crop = new Tomato(map.getWorld(), targetX, targetY);
+
             }
             else {
                  crop = new Crops(map.getWorld(), targetX, targetY);

@@ -75,11 +75,11 @@ public class Textures {
 
     public static final TextureRegion TOMATO_SEED = SpriteSheet.CROPS.at(12, 29);
 
-    public static final TextureRegion TOMATO_SPROUTS = SpriteSheet.CROPS.at(17.75f, 29, 1, 1.25f);
+    public static final TextureRegion TOMATO_SPROUTS = SpriteSheet.CROPS.at(15.75f, 29, 1, 1.25f);
 
-    public static final TextureRegion TOMATO_MATURE = SpriteSheet.CROPS.at(19.75f, 29, 1, 1.25f);
+    public static final TextureRegion TOMATO_MATURE = SpriteSheet.CROPS.at(17.75f, 29, 1, 1.25f);
 
-    public static final TextureRegion TOMATO_ROTTEN = SpriteSheet.CROPS.at(21.75f, 29, 1, 1.25f);
+    public static final TextureRegion TOMATO_ROTTEN = SpriteSheet.CROPS.at(19.75f, 29, 1, 1.25f);
 
     
 
