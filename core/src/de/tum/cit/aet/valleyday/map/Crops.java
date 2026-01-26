@@ -23,14 +23,23 @@ import de.tum.cit.aet.valleyday.texture.Textures;
      */
     private CropStates cropState;
 
+    /**
+     *  Flag indicating if wildlife or environmental factors have flagged this crop for removal.
+    */
     private boolean destroyCrop = false;
 
+    /** 
+     * Multiplier for growth logic. Defaults to 1.0f. 
+     * increased by 2x when it is raining
+    */
     private float cropGrowthSpeed;
 
     /*
      * Total time elapsed since the game started. We use this for calculating
      * the time required in each cropgrowth phase and changing the harvest behavior
      * and texture.
+     * Reset upon entering a new state (except for the final ROTTEN state)
+     * Also reset when a watering can is picked up
      */
     private float elapsedTime;
 
@@ -39,7 +48,9 @@ import de.tum.cit.aet.valleyday.texture.Textures;
     /**
      * Constructor for a crop.
      * Creates a new crop at the specified position, starting in the SEED state.
-     * 
+     * All crops begin as a SEED.
+     * All crops have a base harvest value (harvestScore) 
+     * eg: 1 for default crop and 2 for pumpkin.
      * @param world The Box2D world to add the crop to.
      * @param x     The X position of the crop in tile coordinates.
      * @param y     The Y position of the crop in tile coordinates.
@@ -89,6 +100,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
     /**
      * Each state of the crop has a different visual appearance.
+     * Seed -> Sprout -> Mature -> Rotten
      * 
      * @return The texture region for the current crop state.
      */

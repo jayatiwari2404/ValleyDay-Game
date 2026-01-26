@@ -68,8 +68,8 @@ public class ValleyDayGame extends Game {
     //arrays for multiday game levels
     private FileHandle[] gameLevels = {
         new FileHandle("maps/map-1.properties"),
-        new FileHandle("maps/map-4.properties"),
-        new FileHandle("maps/map-5.properties"),
+        new FileHandle("maps/map-6.properties"),
+        new FileHandle("maps/map-7.properties"),
     };
 
     /**
@@ -110,9 +110,7 @@ public class ValleyDayGame extends Game {
      * Switches to the game screen.
      */
     public void goToGame() {
-        
         this.setScreen(new GameScreen(this)); // Set the current screen to GameScreen
-        
     }
 
     //Switches to GameLost screen

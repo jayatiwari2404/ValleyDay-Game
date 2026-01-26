@@ -61,9 +61,7 @@ public class Player extends MoveableObject implements Drawable {
     private int counterFertilizers = 0;
 
     // Harvest quota
-    private final int harvestQuota = 2;
-
-    
+    private int harvestQuota = 2;
 
     // number of crops harvested
     private int numOfCropsHarvested = 0;
@@ -472,6 +470,9 @@ public class Player extends MoveableObject implements Drawable {
 
     public int getHarvestQuota() {
         return harvestQuota;
+    }
+    public void setHarvestQuota(int harvestQuota) {
+        this.harvestQuota = harvestQuota;
     }
 
     public int getNumOfCropsHarvested() {

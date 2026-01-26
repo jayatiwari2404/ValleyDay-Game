@@ -19,6 +19,16 @@ import static de.tum.cit.aet.valleyday.map.GameObject.getEDistance;
 /**
  * Represents the game map.
  * Holds all the objects and entities in the game.
+ * GameMap serves as the primary controller for the game world.
+ * It manages the lifecycle of all entities, the physics simulation,
+ * and the "Fog of War" mechanic.
+ * DESIGN ARCHITECTURE:
+ * Physics: Uses Box2D for collision detection and movement.
+ * Populates the world based on a parsed Map of coordinates.
+ * Implements a tick system to advance game logic independently of rendering.
+ * Routs contact events to the CollisionDetector.
+ * 
+ * 
  */
 public class GameMap {
 
@@ -55,13 +65,15 @@ public class GameMap {
     /** The Box2D world for physics simulation. */
     private final World world;
 
-    // Game objects
+    // primary entities
     private final Player player;
-
-    // Exit
     private Exit exit;
-
+    private Demogorgan demogorgan;
+    private Hut hut;
+    private ScareCrow scareCrow;
     // private final Chest chest;
+
+    /*Arrays and lists of GameObjects to populate the map */
 
     // private final Flowers[][] flowers;
 
@@ -81,21 +93,18 @@ public class GameMap {
 
     private final List<Fog> fogOfWar = new ArrayList<>();
 
-    private Demogorgan demogorgan;
 
-    private Hut hut;
-
-    private ScareCrow scareCrow;
-
+    //environment bonuses
     private boolean raining = false;
-
     private float rainTimer = 0;
-
     private final float maxRainTimer = 15;
+    private boolean fogOfWarOff = true;
 
-    private boolean fogOfWarOff = false;
-
-    // private final List<Rock> rocks = new ArrayList<>();
+    /**
+     * Initializes the GameMap by processing parsed data and setting up the world.
+     * @param game The main game class context.
+     * @param parsedMap The coordinate-to-Value mapping from the MapLoader.
+    */
 
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
         /*
@@ -112,23 +121,30 @@ public class GameMap {
          * this.flowers[i][j] = new Flowers(i, j);
          * }
          * }
-         */
+        */
 
         // Generate a Map with the parsedMap hashMap from MapLoader class
         this.game = game;
-        this.world = new World(Vector2.Zero, true);
 
+        //Initialize new world and contact listener
+        this.world = new World(Vector2.Zero, true);
         // register a CollisionDetector
         this.world.setContactListener(new CollisionDetector());
 
+        /*
+         * tempPlayer and tempExit set to allow the initializing of player and
+         * Exit from the parsedMap or random incase either one or both of them are 
+         * not specified in the parsedMap
+        */
         Player tempPlayer = null;
-
         Debris tempExit = null;
 
         /*
          * Dynamic Map size calculator to populate the Map with grass tiles before
          * placing the
          * custom objects from parsedMap from the map files
+         * Uses Java Streams to find the maximum coordinates in the parsed data.
+         * This determines the size of the background grass layer.
          */
         int xLargest = parsedMap.entrySet().stream()
                 .mapToInt(t -> t.getKey().getX())
@@ -138,19 +154,20 @@ public class GameMap {
                 .mapToInt(t -> t.getKey().getY())
                 .max()
                 .orElse(0);
+
+
         // increase size of array by 1 to cover the extreme edges of the map.
         this.grass = new Grass[xLargest + 1][yLargest + 1];
 
         // Background Generation: Fill the world with a base layer of grass
-
         for (int i = 0; i <= xLargest; i++) {
             for (int j = 0; j <= yLargest; j++) {
                 this.grass[i][j] = new Grass(i, j);
             }
         }
 
-        // Bonus -- FogOfWar generation: Fill the world with a layer of fog
 
+        // Bonus -- FogOfWar generation: Fill the world with a layer of fog
         if (fogOfWarOff == false) {
             for (int i = 0; i <= xLargest; i++) {
                 for (int j = 0; j <= yLargest; j++) {
@@ -159,8 +176,10 @@ public class GameMap {
             }
         }
 
-        //// Object Spawning: Iterate through parsed data to place specific custom
-        //// tiles/Objects
+        /* 
+         * Object Spawning: Iterate through parsed data to place specific custom
+         * tiles/Objects
+        */
         for (Map.Entry<Coordinate, Integer> entry : parsedMap.entrySet()) {
 
             Coordinate c = entry.getKey();
@@ -178,6 +197,7 @@ public class GameMap {
                     gameObjects.add(fence);
                 }
                 case DEBRIS -> {
+                    //// Randomly decide which type of non fence obstacle to spawn
                     float weightage = MathUtils.random();
                     if (weightage > 0.10) {
                         Debris d = new Debris(world, c.getX(), c.getY());
@@ -200,6 +220,7 @@ public class GameMap {
                     System.out.println("player spawns here" + c.getX() + ", " + c.getY());
                 }
                 case WILDLIFE_VISITOR -> {
+                    //// Randomly decide which type of wildlife visitor to spawn
                     float random = MathUtils.random();
                     if (random > 0.1) {
                         WildlifeVisitors wildlifeVisitor = new Chicken(world, c.getX(), c.getY());
@@ -220,6 +241,7 @@ public class GameMap {
                 }
 
                 // Create debris with hidden collectibles inside
+                // Hide collectible items inside debris for discovery mechanics
                 case FERTILIZER -> {
                     Debris d = new Debris(world, c.getX(), c.getY());
                     d.setHiddenItem(TileType.FERTILIZER);
@@ -231,7 +253,6 @@ public class GameMap {
                     d.setHiddenItem(TileType.WATERING_CAN);
                     debris.add(d);
                     gameObjects.add(d);
-
                 }
                 case SHOVEL -> {
                     Debris d = new Debris(world, c.getX(), c.getY());
@@ -244,8 +265,12 @@ public class GameMap {
 
         // Safety: Fallback if the map file is missing an ENTRANCE (ID 2)
         if (tempPlayer == null) {
-            // takes random x and y position and tries to assign player to this position if
-            // there empty soil
+            /**  takes random x and y position and tries to assign player to this position if
+            * there is empty soil.
+            * iterates through gameObject list to ensure there's no gameObject in the randomly 
+            * chosen x and y position. keeps generating randomly until an empty tile is found to spawn
+            * the player
+            */
             while (tempPlayer == null) {
                 boolean occupied = false;
                 int x = MathUtils.random(0, xLargest);
@@ -264,10 +289,19 @@ public class GameMap {
             }
 
             this.player = tempPlayer;
-        } else {
+        } 
+        //if parsedMap specifies the entrance, than spawn player at that exact coordinate.
+        else {
             this.player = tempPlayer;
         }
-        // initializing exit
+        /**  
+         * initializing exit 
+         * Exit spawn fallback
+         * If no Exit tile was defined, hide the exit inside a random debris object
+         * Works by iterating through gameObject list to ensure there's no gameObject in the randomly 
+         * chosen x and y position. keeps generating randomly until an empty tile is found to spawn
+         * the Exit
+         * */
         if (tempExit == null) {
             if (this.debris.isEmpty()) {
                 Gdx.app.error("gameMap", "No debris found in map! Cannot place exit.");
@@ -287,13 +321,37 @@ public class GameMap {
                     }
                 }
             }
-        } else {
+        } 
+        //if parsedMap specifies the exit, than spawn exit underneath a debris at that exact coordinate.
+        else {
             tempExit.setHiddenItem(TileType.EXIT);
             this.debris.add(tempExit);
             this.gameObjects.add(tempExit);
             Gdx.app.error("gameMap",
                     "exit will spawn at this default position :(" + tempExit.getX() + ", " + tempExit.getY() + ")");
         }
+
+
+
+        /*
+         * insert level difficulty comment here 
+         * change to more automated one more levels are added
+         * eg: by adding a difficulty attribute 
+        */
+
+        int level = game.getLevels();
+        if (level > 2) {
+                this.player.setSunsetCountdown(360);
+                this.player.setHarvestQuota(60);
+            } 
+            else if (level == 2) {
+                this.player.setSunsetCountdown(240);
+                this.player.setHarvestQuota(50);
+            }
+            else {
+                this.player.setSunsetCountdown(180);
+                this.player.setHarvestQuota(40);
+            }
 
     }
 
@@ -304,6 +362,12 @@ public class GameMap {
      * @param frameTime the time that has passed since the last update
      */
     public void tick(float frameTime) {
+
+
+
+        /*
+         * updates all dynamic entities
+        */
         // Update player state (movement, animations, input handling)
         this.player.tick(frameTime);
 
@@ -317,29 +381,43 @@ public class GameMap {
             crop.tick(frameTime);
         }
 
+
+
+
+        /**
+         * PLAYER ACTION PROCESSING:
+         * Handles flags for debris removal, shooing wildlife, and farming actions.
+         */
+
         // Handle debris removal if the player has held the D key for 1 second
         if (this.player.WantsToRemoveDebris() == true) {
             this.getPlayer().removeDebris(this);
             this.getPlayer().setWantsToRemoveDebris(false);
         }
-
         // Handle shooing of Wildlife visitors
         if (this.player.WantsToShooWildlifeVisitor() == true) {
             this.getPlayer().shoo(this);
             this.getPlayer().setWantsToShooWildlifeVisitor(false);
         }
-
+        // Handle removal of collectibles when contact is made betwen them and player
         this.getPlayer().removeCollectible(this);
-
         if (this.player.isWantsToPlantOrHarvestCrop() == true) {
             this.player.harvestOrPlantCrop(this);
             this.player.setWantsToPlantOrHarvestCrop(false);
         }
 
+
+
+
+        /**
+         * CROP CLEANUP:
+         * Identify and remove crops that were flagged for destruction by wildlife.
+        */
         List<Crops> cropsToDestroy = this.crops.stream()
                 .filter(Crops::isDestroyCrop)
                 .collect(Collectors.toList());
-
+        //iterate through the list made in previous line and destroy crops, done to avoid concurrency error 
+        //(could have used iterator instead)        
         for (Crops crop : cropsToDestroy) {
             if (crop.isDestroyCrop() == true) {
                 this.crops.remove(crop);
@@ -348,6 +426,13 @@ public class GameMap {
             }
         }
 
+
+
+
+        /**
+         * GAME OVER CONDITIONS:
+         * Handles loss screens for time-out or collisions, and win screens for quota completion.
+         */
         // gameLostScreen -> Case1: wildlifeTouchesPlayer and Case2 : ranOutOfTime
         if (player.isWildlifeTouchesPlayer() || player.isDemogorganTouchesPlayer()) {
             game.goToGameLostScreen();
@@ -356,34 +441,49 @@ public class GameMap {
         if (player.isRanOutOfTime()) {
             game.goToGameLostScreen();
         }
-
         // check if player has fullfilled harvest quota, than unlock exit.
         if (player.getNumOfCropsHarvested() >= player.getHarvestQuota()) {
             if (exit != null) {
                 exit.setUnlocked(true);
             }
         }
-
         // if collision detector detects collision between player and exit after it has
         // been unlocked
         if (player.isHasWonTheGame()) {
             game.goToGameWonScreen();
         }
-
         // GameLost screen if player ran out of time
         if (player.isRanOutOfTime()) {
             game.goToGameLostScreen();
         }
 
+
+
+
+        /**
+         * AI NAVIGATION:
+         * Triggers direction logic for all wildlife based on current map state
+         * Wildlife either move in random directions with the occasional pause, or 
+         * actively seek out crops to destroy if there's any in distance.
+         * 
+         */
         for (WildlifeVisitors wildLife : this.wildlife) {
             wildLife.getMovementDirection(this);
         }
 
-        // destroy hut when the threshold is met
+        
+
+
+        /**
+         * HUT AND DEMOGORGAN SYSTEM:
+         * Monitors proximity to the hut and triggers the boss spawn when timer hits threshold.
+         * Also triggers direction logic for the entity to attack the player
+         * Entity know the location of the player at all times because of this and actively 
+         * chases after the player
+         */
         if (this.hut != null) {
-
             this.hut.playerWithinHutRadius(this, frameTime);
-
+            // destroy hut when the threshold is met
             if (this.hut.getTimer() >= this.hut.getThresholdTime()) {
                 float x = this.hut.getX();
                 float y = this.hut.getY();
@@ -401,6 +501,14 @@ public class GameMap {
             this.getDemogorgan().attackPlayer(this);
         }
 
+
+
+
+        /**
+         * WEATHER SYSTEM (RAIN):
+         * Increases crop growth speed during rain events and handles event timing.
+         * The actual rain implementation is handled in the GameScreen 
+         */
         // tick method for Rain and it's effect on the growth of the crops
         if (this.raining == false) {
             for (Crops crop : this.getCrops()) {
@@ -422,7 +530,11 @@ public class GameMap {
             }
         }
 
-        /* Clear fog of war as Player explores the map */
+        /**
+         * FOG OF WAR LOGIC:
+         * Removes fog tiles when they enter the player's immediate radius to
+         * Clear fog of war as Player explores the map 
+        */
         Iterator<Fog> fogIterator = this.getFogOfWar().iterator();
 
         while (fogIterator.hasNext()) {
@@ -432,6 +544,7 @@ public class GameMap {
             }
         }
 
+        //update Box2D world by the frameTime
         doPhysicsStep(frameTime);
 
         // calls removeCollectible method to collect collectibles when collision is
@@ -460,6 +573,13 @@ public class GameMap {
             this.physicsTime -= TIME_STEP;
         }
     }
+
+
+
+
+    // -- Getters and Setters --
+
+
 
     /** Returns the player on the map. */
     public Player getPlayer() {
