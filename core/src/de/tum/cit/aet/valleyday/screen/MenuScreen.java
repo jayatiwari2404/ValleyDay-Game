@@ -27,8 +27,13 @@ import de.tum.cit.aet.valleyday.map.MapLoader;
  */
 public class MenuScreen implements Screen {
 
+     /** The stage that holds all UI elements and handles input events. */
     private final Stage stage;
+
+     /** The table used for organizing and laying out UI elements. */
     private Table table;
+
+    /** Reference to the main game class for accessing global resources and changing screens. */
     private ValleyDayGame game;
 
 
@@ -54,7 +59,10 @@ public class MenuScreen implements Screen {
 
     }
 
-
+    /**
+     * Rebuilds the menu UI by clearing the table and adding all menu buttons.
+     * This method is called when the menu needs to be refreshed, such as after loading a map.
+     */
     private void rebuild(){
         table.clear();
         // Add a label as a title

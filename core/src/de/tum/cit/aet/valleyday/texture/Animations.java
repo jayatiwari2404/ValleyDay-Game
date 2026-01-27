@@ -129,7 +129,7 @@ public class Animations {
                         SpriteSheet.DEMOGORGAN1.at(1.35f, 2.25f, 5, 4),
                         SpriteSheet.DEMOGORGAN1.at(5.5f, 2.25f, 5, 4));
 
-                        //rain
+        //animations for raain
         public static final Animation<TextureRegion> Rain = new Animation<>(0.1f, 
                 SpriteSheet.RAIN.at(1, 1, 8, 6.5f),
                 SpriteSheet.RAIN.at(1, 9, 8, 6.5f),

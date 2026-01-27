@@ -43,12 +43,12 @@ public class Hud {
 
         
 
-        //sunset countdown 
+        // Calculate and display the sunset countdown timer in MM:SS format
         int timeMinutes = ((int) (map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) / 60);
         int timeSeconds = ((int)(map.getPlayer().getSunsetCountdown() - map.getPlayer().getElapsedTime()) % 60);
         font.draw(spriteBatch, "Sunset countdown: " + timeMinutes + ":" + ((timeSeconds < 10) ? "0" + timeSeconds : timeSeconds) , 10, Gdx.graphics.getHeight() - 10);
 
-        //Harvest quota
+        // Display timer at top-left corner with zero-padding for seconds
         font.draw(spriteBatch, "Harvest Quota:  " + ((int) map.getPlayer().getNumOfCropsHarvested()) +  "/" + ((int) map.getPlayer().getHarvestQuota()) ,  10, Gdx.graphics.getHeight() - 50);
 
         // items collected (shovel, watering cans, fertilizers)

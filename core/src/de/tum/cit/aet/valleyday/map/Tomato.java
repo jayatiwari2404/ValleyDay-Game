@@ -17,7 +17,6 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 public class Tomato extends Crops{
 
     /** Accumulator for the tomato's growth progress. */
-    private float elapsedTime;
 
 
     /**
@@ -52,7 +51,6 @@ public class Tomato extends Crops{
 
             default:
                 return null;
-
         }
     }
 
@@ -69,15 +67,16 @@ public class Tomato extends Crops{
      */
     @Override
     public void tick(float frameTime) {
+        float updatedTime;
         /** 
          * Weather Influence:
          * Growth is multiplied by the map's current growth speed (e.g., Rain effects).
         */
         if(this.getCropGrowthSpeed() == 1){
-        this.elapsedTime += frameTime;
+        updatedTime = this.getElapsedTime() + frameTime;
         }
         else{
-            this.elapsedTime += frameTime *getCropGrowthSpeed();
+            updatedTime = this.getElapsedTime() + frameTime *getCropGrowthSpeed();
         }
 
 
@@ -86,6 +85,7 @@ public class Tomato extends Crops{
          * Thresholds are lower than the Pumpkin to reward early-game planting.
          */
         //Seed -> Sprout (25s)
+
         if (this.elapsedTime >= 25 && this.getCropState() == CropStates.SEED) {
             this.setCropState(CropStates.SPROUT);
             this.elapsedTime = 0;

@@ -81,6 +81,15 @@ public class Textures {
 
     public static final TextureRegion DROUGHT_GRASS = SpriteSheet.BASIC_TILES.at(2, 3);
 
+    public static final TextureRegion POTATOES_SEED = SpriteSheet.CROPS.at(2.25f, 4,1,1);
+
+    public static final TextureRegion POTATOES_SPROUTS = SpriteSheet.CROPS.at(6, 4);
+
+    public static final TextureRegion POTATOES_MATURE = SpriteSheet.CROPS.at(8,4);
+
+    public static final TextureRegion POTATOES_ROTTEN = SpriteSheet.CROPS.at(10, 4);
+
+
     
 
 

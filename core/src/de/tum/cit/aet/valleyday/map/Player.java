@@ -947,9 +947,12 @@ public class Player extends MoveableObject implements Drawable {
             if (random < 0.3) {
                  crop = new Pumpkin(map.getWorld(), targetX, targetY);
             }
-            else if(random >= 0.3 && random < 0.6){
+            else if(random >= 0.3 && random < 0.5){
                 crop = new Tomato(map.getWorld(), targetX, targetY);
 
+            }
+            else if(random >= 0.5 && random < 0.7){
+                crop = new Potatoes(map.getWorld(), targetX, targetY);
             }
             else {
                  crop = new Crops(map.getWorld(), targetX, targetY);

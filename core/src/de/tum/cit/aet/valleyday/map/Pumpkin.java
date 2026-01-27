@@ -22,8 +22,7 @@ public class Pumpkin extends Crops {
      * Accumulator for the pumpkin's internal growth timer. 
      * Shadowed from the parent class "Crops" to ensure specialized timing logic. 
     */
-    private float elapsedTime;
-
+   
     /**
      * Constructs a Pumpkin instance at a specific grid coordinate.
      * @param world The Box2D physics world.

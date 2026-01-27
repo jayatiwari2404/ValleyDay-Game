@@ -41,7 +41,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
      * Reset upon entering a new state (except for the final ROTTEN state)
      * Also reset when a watering can is picked up
      */
-    private float elapsedTime;
+    protected float elapsedTime;
 
     private int harvestScore;
 
