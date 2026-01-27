@@ -21,9 +21,17 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 /**
  * Represents the player character in the game.
  * The player has a hitbox, so it can collide with other objects in the game.
+ * Uses a dynamic Box2D circular hitbox for smooth navigation, 0.6 wide hitbox can 
+ * fit between 2 square hitbox obstacles.
+ * Manages inventory flags (Shovel) and action buffers (Debris removal)
+ * 
  */
 public class Player extends MoveableObject implements Drawable {
 
+    /**
+     * Interaction flags
+     * 
+    */
     // flag for "wants to remove Debris"
     private boolean wantsToRemoveDebris = false;
 
@@ -36,6 +44,12 @@ public class Player extends MoveableObject implements Drawable {
     // flag for "player wants to plant/harvest a crop"
     private boolean wantsToPlantOrHarvestCrop = false;
 
+
+
+    /** 
+     * GAME STATE FLAGS 
+     * 
+    */
     // flag for "player has been touched by a wildlife visitor"
     private boolean wildlifeTouchesPlayer = false;
 
@@ -51,6 +65,12 @@ public class Player extends MoveableObject implements Drawable {
     // flag for "timeOver"
     private boolean timeOver = false;
 
+
+
+    /**
+     *  GAME SETTINGS AND STATS
+     * 
+    */
     // time until sunset
     private float sunsetCountdown = 260;
 
@@ -80,6 +100,12 @@ public class Player extends MoveableObject implements Drawable {
     // Constant Speed: 5
     private final float speed = 5.0f;
 
+
+    
+    /**
+     * ANIMATION TIMERS 
+     * 
+    */
     // is stationary flag
     private boolean stationary = true;
 
@@ -95,19 +121,29 @@ public class Player extends MoveableObject implements Drawable {
     // predefined at Down/South so the game starts with the player facing south.
     private Vector2 facingDirection = new Vector2(0, -1);
 
+    //Accumulator for how long the 'D' key has been continuously pressed.
     private float dKeyPressed = 0.0f;
 
-    public float getdKeyPressed() {
-        return dKeyPressed;
-    }
 
+
+
+    /**
+     * Initializes the player with a dynamic physics body.
+     * @param world The Box2D world context.
+     * @param x Initial grid X position.
+     * @param y Initial grid Y position.
+     */
     // Constructor
     public Player(World world, float x, float y) {
         super(world, x, y);
         this.hitbox = createHitbox(world, x, y);
     }
 
-    // Time taken to remove debris: 1.0f seconds without shovel and 0.5f with shovel
+
+    /**  
+     * Time taken to remove debris: 
+     * @return 1.0f seconds without shovel and 0.5f with shovel 
+    */
     public float getDebrisRemovalTime() {
         // return this.hasShovel() ? 0.1f: 1.0f;
         if (this.hasShovel == true) {
@@ -121,6 +157,7 @@ public class Player extends MoveableObject implements Drawable {
      * Creates a Box2D body for the player.
      * This is what the physics engine uses to move the player around and detect
      * collisions with other bodies.
+     * uses a circular shape to avoid the corner catch issue of square hitboxes.
      * 
      * @param world  The Box2D world to add the body to.
      * @param startX The initial X position.
@@ -163,11 +200,8 @@ public class Player extends MoveableObject implements Drawable {
      * 
      * @param frameTime the time since the last frame.
      */
-
     // change to reflect input; ifanvaengfnael;mfg;laegntilaengilae;gmangklaegnklae
-
     // we need to pass the GameMap as a parameter
-
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
         // Make the player move in a circle with radius 2 tiles
@@ -180,6 +214,8 @@ public class Player extends MoveableObject implements Drawable {
          * this.hitbox.setLinearVelocity(xVelocity, yVelocity);
          */
 
+
+        
         /*
          * Implement user control of Player:
          * represent direction as a unit vector. Use this same variable
@@ -199,9 +235,10 @@ public class Player extends MoveableObject implements Drawable {
         float xVector = 0;
         float yVector = 0;
 
-
-
-        /*Bonus task: Diagonal movement:  */
+        /** 
+         * Bonus task: Diagonal movement:
+         * 
+        */
         //Northeast
         if (Gdx.input.isKeyPressed(Input.Keys.UP) && Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             xVector = (float) (speed * (1/Math.sqrt(2)));
@@ -256,15 +293,20 @@ public class Player extends MoveableObject implements Drawable {
             this.facingDirection.set(-1, 0);
         }
 
+        //Determine stationary state for animation logic;
         if (xVector == 0 && yVector == 0) {
             setStationary(true);
         } else {
             setStationary(false);
         }
 
-        // apply movement to the physics body
+        // apply movement to the physics body using calculating vectors
         this.hitbox.setLinearVelocity(xVector, yVector);
 
+        /** 
+         * Handles holding 'D' for debris clearing
+         * 
+         */
         if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             this.dKeyPressed += frameTime;
             this.shovelTimer = SHOVEL_DURATION;
@@ -314,6 +356,13 @@ public class Player extends MoveableObject implements Drawable {
         }
     }
 
+
+    /**
+     * This method acts as the visual controller for the player.
+     * Determines which texture or animation frame should be rendered based on movement, 
+     * direction, and action state.
+     * @return The specific TextureRegion to be drawn on the current frame
+    */
     @Override
     public TextureRegion getCurrentAppearance() {
 
@@ -325,8 +374,11 @@ public class Player extends MoveableObject implements Drawable {
         /*
          * Get the frame of the walk down animation that corresponds to the current
          * time.
-         * south
+         * We determine the primary animation set based on the player's orientation
+         * The priority within each branch is managed by the getAnimationFrame helper.
          */
+
+        //CASE: SOUTH 
         if (dx == 0 && dy == -1) {
             /*
              * if (this.isStationary()) {
@@ -340,7 +392,7 @@ public class Player extends MoveableObject implements Drawable {
             return getAnimationFrame(Animations.CHARACTER_SHOO_DOWN, Animations.CHARACTER_SHOO_DOWN_MOVING,
                     Animations.CHARACTER_WALK_DOWN, Textures.PLAYER_STATIONARY_DOWN, Animations.CHARACTER_SHOVEL_DOWN);
         }
-        // north
+        // NORTH
         else if (dx == 0 && dy == 1) {
             /*
              * if (this.isStationary()) {
@@ -353,40 +405,59 @@ public class Player extends MoveableObject implements Drawable {
             return getAnimationFrame(Animations.CHARACTER_SHOO_UP, Animations.CHARACTER_SHOO_UP_MOVING,
                     Animations.CHARACTER_WALK_UP, Textures.PLAYER_STATIONARY_UP, Animations.CHARACTER_SHOVEL_UP);
         }
-        // east
+        // EAST
         else if (dx == 1 && dy == 0) {
             return getAnimationFrame(Animations.CHARACTER_SHOO_RIGHT, Animations.CHARACTER_SHOO_RIGHT_MOVING,
                     Animations.CHARACTER_WALK_RIGHT, Textures.PLAYER_STATIONARY_RIGHT,
                     Animations.CHARACTER_SHOVEL_RIGHT);
         }
-        // west
+        // WEST
         else if (dx == -1 && dy == 0) {
             return getAnimationFrame(Animations.CHARACTER_SHOO_LEFT, Animations.CHARACTER_SHOO_LEFT_MOVING,
                     Animations.CHARACTER_WALK_LEFT, Textures.PLAYER_STATIONARY_LEFT, Animations.CHARACTER_SHOVEL_LEFT);
-        } else {
+        } 
+        //DEFAULT
+        //Returns the downward walking animation to prevent rendering null textures.
+        else {
             return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
         }
-
-
     }
 
     /*
      * Helper method for player movement animations
+     * Prioritizes actions (Shooing/Shoveling) over movement.
+     * @param shooAnimation The animation for scaring wildlife while standing still.
+     * @param shooMoveAnimation The animation for scaring wildlife while moving.
+     * @param walkAnimation The standard directional walking loop.
+     * @param idleTexture The static texture used when the player is not moving.
+     * @param shovelAnimation The specific digging animation for debris/farming.
+     * @return The prioritized TextureRegion.
      */
     public TextureRegion getAnimationFrame(Animation<TextureRegion> shooAnimation,
             Animation<TextureRegion> shooMoveAnimation, Animation<TextureRegion> walkAnimation,
             TextureRegion idleTexture, Animation<TextureRegion> shovelAnimation) {
         // animations for when player is shooing, timer added so the animations are not
         // overriden on next frame
+        /**
+         * PRIORITY 1: SHOOING (S-Key Action)
+         * If the shooTimer is active, we display the shooing frames.
+         * We check the 'stationary' flag to decide between the standing or walking shoo animations.
+        */
         if (this.shooTimer > 0) {
             float localShooTime = SHOO_DURATION - shooTimer;
             return (!this.isStationary() ? shooMoveAnimation : shooAnimation).getKeyFrame(localShooTime, false);
         }
+        /**
+         * PRIORITY 2: SHOVELING (D-Key Action)
+         * If the shovelTimer is active, we override the movement animation to show the digging action.
+        */
         if (this.shovelTimer > 0) {
             float localShovelTime = SHOVEL_DURATION - shovelTimer;
             return shovelAnimation.getKeyFrame(localShovelTime, false);
         }
-        // animations for when player is moving
+        /** 
+         *  animations for when player is moving 
+        */
         if (!this.isStationary()) {
             return walkAnimation.getKeyFrame(this.elapsedTime, true);
         }
@@ -394,6 +465,12 @@ public class Player extends MoveableObject implements Drawable {
         return idleTexture;
     }
 
+
+
+
+
+    /* -- GETTERS AND SETTERS -- */
+    
     @Override
     public float getX() {
         // The x-coordinate of the player is the x-coordinate of the hitbox (this can
@@ -535,6 +612,15 @@ public class Player extends MoveableObject implements Drawable {
         return DemogorganTouchesPlayer;
     }
 
+    public float getdKeyPressed() {
+        return dKeyPressed;
+    }
+
+
+
+
+    /* BACK TO METHODS */
+
     /**
      * Removes debris in front of the player and spawns any hidden collectibles.
      * This method is called when the player has held the D key for 1 second.
@@ -546,7 +632,10 @@ public class Player extends MoveableObject implements Drawable {
      * @param map The game map containing all debris and collectibles.
      */
     public void removeDebris(GameMap map) {
-        // first calculate the tile in front of the player
+        /**  first calculate the tile in front of the player 
+         * We project the player's current facing unit vector onto the world grid 
+         * to determine which specific tile the player is attempting to clear.
+        */
         float targetX = this.getX() + facingDirection.x;
         float targetY = this.getY() + facingDirection.y;
 
@@ -554,8 +643,14 @@ public class Player extends MoveableObject implements Drawable {
         // if the tile contains debris or not
 
         Debris debrisToRemove = null;
-        for (Debris debris : map.getDebris()) {
 
+        /**
+         * LINEAR SEARCH FOR DEBRIS:
+         * We iterate through the list of active debris objects on the map.
+         * We check to see if a debris hitbox overlaps 
+         * with our calculated target tile.
+        */
+        for (Debris debris : map.getDebris()) {
             // Check if debris is within 0.5 tiles of the target position (but not exactly
             // on it)
             if ((Math.abs(debris.getX() - targetX) < 0.5f && Math.abs(debris.getX() - targetX) >= 0) &&
@@ -565,26 +660,45 @@ public class Player extends MoveableObject implements Drawable {
             }
         }
 
-        // If debris was found, remove it and spawn any hidden item
+        /**  
+         * If debris was found, remove it and spawn any hidden item 
+        */
         if (debrisToRemove != null) {
 
+            /**
+             * Heavy debris (Rocks) require the Shovel collectible.
+             * If the player lacks the shovel, the action is cancelled and logged.
+             */
             if (debrisToRemove instanceof Rock && !hasShovel()) {
                 Gdx.app.log("error", "Cannot break without shovel");
                 return;
-            } else {
+            } 
+            /**
+             * if player can break the debris
+             * Remove debris from GameMap debris list and gameObjects list
+             * Destroy obstacle hitbox to prevent ghost collisions
+             */
+            else {
                 map.getDebris().remove(debrisToRemove);
                 map.getGameObjects().remove(debrisToRemove);
-
                 // Check if there was a hidden item inside
                 TileType hiddenItem = debrisToRemove.getHiddenItem();
-
                 // Destroy the debris physics body
                 debrisToRemove.destroy();
+
+                //play sound effects based on context(type of debris)
                 if ((debrisToRemove) instanceof Rock) {
                     SoundEffects.ROCK.play();
                 } else {
                     SoundEffects.DEBRIS.play();
                 }
+
+
+                /**
+                 * Collectible SPAWNING:
+                 * If the cleared debris contained a hidden item, we instantiate the 
+                 * new Collectible at the exact same world coordinates.
+                */
                 if (hiddenItem != null) {
 
                     Collectibles collectible = null;
@@ -608,7 +722,7 @@ public class Player extends MoveableObject implements Drawable {
                             return;
                     }
 
-                    // Add the collectible to the map
+                    // Add the collectible to the gameMap
                     if (collectible != null) {
                         map.getCollectibles().add(collectible);
                     }
@@ -621,30 +735,14 @@ public class Player extends MoveableObject implements Drawable {
             }
         }
 
-        /*
-         * //logic to clear rocks
-         * Rock rockToRemove = null;
-         * for (Rock rock : map.getRocks()) {
-         * 
-         * // Check if debris is within 0.5 tiles of the target position (but not
-         * exactly
-         * // on it)
-         * if ((Math.abs(rock.getX() - targetX) < 0.5f && Math.abs(rock.getX() -
-         * targetX) >= 0) &&
-         * (Math.abs(rock.getY() - targetY) < 0.5f && Math.abs(rock.getY() - targetY) >=
-         * 0)) {
-         * rockToRemove = rock;
-         * break;
-         * }
-         * }
-         * 
-         * if (rockToRemove != null && hasShovel()) {
-         * map.getDebris().remove(rockToRemove);
-         * map.getGameObjects().remove(rockToRemove);
-         * }
-         */
     }
 
+    /**
+     * Shoos wildlife visitors away from the farm.
+     * Includes a Line-of-Sight check to ensure players cannot shoo animals 
+     * through solid walls or debris.
+     * @param map The current gameMap.
+    */
     public void shoo(GameMap map) {
         // gets the target direction to aim in the direction the player is facing.
         float targetX = this.getX() + facingDirection.x;
@@ -653,17 +751,13 @@ public class Player extends MoveableObject implements Drawable {
         // declare wildlifevisitor to shoo
         WildlifeVisitors shooedWildlifeVisitor = null;
 
-        // find wildlifevisitor in the direction of player within 1 tile.
-        for (WildlifeVisitors wildlifeVisitor : map.getWildlife()) {
-            /*
-             * if ((Math.abs(wildlifeVisitor.getX() - targetX) >= 0.0f &&
-             * (Math.abs(wildlifeVisitor.getX() - targetX) <= 0.5f)) &&
-             * (Math.abs(wildlifeVisitor.getY() - targetY) >= 0.0f &&
-             * Math.abs(wildlifeVisitor.getY() - targetY) <= 0.5f)) {
-             * shooedWildlifeVisitor = wildlifeVisitor;
-             * }
-             */
 
+        /**
+         * TARGETTING LOGIC
+         * find wildlifevisitor in the direction of player within 1 tile. 
+        */
+        for (WildlifeVisitors wildlifeVisitor : map.getWildlife()) {
+            
             if ((Math.abs(targetX - wildlifeVisitor.getX()) >= 0.0f
                     && (Math.abs(targetX - wildlifeVisitor.getX()) <= 1.0f)) &&
                     (Math.abs(targetY - wildlifeVisitor.getY()) >= 0.0f
@@ -673,6 +767,12 @@ public class Player extends MoveableObject implements Drawable {
 
         }
 
+
+        /**
+         * LINE OF SIGHT (LOS) check:
+         * We must ensure there is no Fence or Debris in between player and wildlifeVisitor
+         * This prevents scaring animals through solid gameObjects.
+        */
         // flag to check if there's a debris or fence in between player and
         // shooedWildlifeVisitor
         boolean debrisExists = false;
@@ -689,19 +789,15 @@ public class Player extends MoveableObject implements Drawable {
                 diffX = Math.abs(shooedWildlifeVisitor.getX() - this.getX());
                 diffY = Math.abs(shooedWildlifeVisitor.getY() - this.getY());
 
-                //
-                if ((obj instanceof Fence || obj instanceof Debris) /*
-                                                                     * && diffX > Math.abs(obj.getX() - this.getX()) &&
-                                                                     * diffY > Math.abs(obj.getY() - this.getY())
-                                                                     */) {
-                    // if direction is east or west
+                if ((obj instanceof Fence || obj instanceof Debris) ) {
+                    // if direction is east or west: x axis blocking
                     if (this.getFacingDirection().x != 0 && diffX > Math.abs(obj.getX() - this.getX())) {
                         // check if it has the same y (obj is in the same y direction)
                         if (Math.abs(obj.getY() - this.getY()) < 0.5) {
                             debrisExists = true;
                         }
                     }
-                    // if directon is north or south
+                    // if directon is north or south: y axis blocking
                     else if (this.getFacingDirection().y != 0 && diffY > Math.abs(obj.getY() - this.getY())) {
                         // check if it has the same x (obj is in the same x direction)
                         if (Math.abs(obj.getX() - this.getX()) < 0.5) {
@@ -713,8 +809,11 @@ public class Player extends MoveableObject implements Drawable {
             }
         }
 
-        // remove the shooedwildlifevisitor from GameMap.
-        // destroy the shooedwildlifevisitor from GameScreen.
+        /**  
+         * if shooedwildLifeVisitor found, no debris blocking, and shooedwildLifeVisitor not a boss entity
+         * remove the shooedwildlifevisitor from GameMap.
+         * destroy the shooedwildlifevisitor from GameScreen. 
+        */
         if (shooedWildlifeVisitor != null && debrisExists == false && !(shooedWildlifeVisitor instanceof Demogorgan)) {
             map.getWildlife().remove(shooedWildlifeVisitor);
             map.getGameObjects().remove(shooedWildlifeVisitor);
@@ -723,6 +822,14 @@ public class Player extends MoveableObject implements Drawable {
         }
     }
 
+
+
+
+    /**
+     * Iterates through uncollected items, picks them and
+     * applies their unique effects to the player or
+     * the world state. 
+    */
     public void removeCollectible(GameMap map) {
 
         // initialize iterator
@@ -731,18 +838,22 @@ public class Player extends MoveableObject implements Drawable {
         while (iterator.hasNext()) {
             Collectibles collectible = iterator.next();
 
+            // Only process items that have been flagged as 'collected' via the CollisionDetector
             if (collectible.isCollected()) {
+                
                 // cannot use instanceof in switch statement
-                // if collectible is a shovel
+
+                // CASE1: SHOVEL
                 if (collectible instanceof Shovel) {
                     // if (this.hasShovel() != true) {
-                    // set hasShovel to true so that time to remove debris is halved.
+                    // set hasShovel to true so that time to remove debris is halved
+                    // also possible to clear rocks now
                     this.setHasShovel(true);
                     Gdx.app.log("DEBUG", "Shovel logic executed. hasShovel is now: " + this.hasShovel);
                     Gdx.app.log("PLAYER_UPGRADE", "Shovel collected! New time: " + this.getDebrisRemovalTime());
-                    // }
                 }
 
+                //CASE 2: FERTILIZER
                 else if (collectible instanceof Fertilizer) {
                     // advance CropState by 1 stage. eg(Seed -> Sprout)
                     for (Crops crop : map.getCrops()) {
@@ -757,10 +868,10 @@ public class Player extends MoveableObject implements Drawable {
                             }
                         }
                     }
-
                     counterFertilizers++;
                 }
 
+                //CASE 3: WATERINGCAN
                 else if (collectible instanceof WateringCan) {
                     // Restore all rotten crops to mature and reset mature crop elapsedTimer to 0;
                     for (Crops crop : map.getCrops()) {
@@ -782,8 +893,15 @@ public class Player extends MoveableObject implements Drawable {
         }
     }
 
+
+
+    /**
+     * The primary interaction method for the agricultural system.
+     * Manages a context based logic: Harvesting if a crop exists, Planting if soil is empty.
+    */
     public void harvestOrPlantCrop(GameMap map) {
         // use Math.round() instead of int casting here to remove weird behaviour
+        // and to snap player position to the nearest grid center.
 
         // x and y of the player centered to the tile
         int playerX = Math.round(this.getX());
@@ -803,7 +921,7 @@ public class Player extends MoveableObject implements Drawable {
             }
         }
 
-        // check for harvest crop
+        // BRANCH A: HARVEST LOGIC
         if (found != null && found instanceof Crops) {
             // check if crop found at target coordinate is mature
             Crops cropFound = (Crops) found;
@@ -818,7 +936,11 @@ public class Player extends MoveableObject implements Drawable {
                 // implement quota
             }
         }
-        // target tile is empty, we can plant a seed.
+        /**
+         * BRANCH B: PLANT LOGIC
+         * target tile is empty, we can plant a seed. 
+         * We roll a random float to decide which specific crop to plant.
+        */
         else if (found == null) {
             float random = MathUtils.random();
             Crops crop;
@@ -840,6 +962,12 @@ public class Player extends MoveableObject implements Drawable {
         }
     }
 
+    
+
+    /**
+     * Calculates the player's final score based on surplus harvest and time remaining.
+     * @return The final integer score.
+     */
     public int scoringSystem(){
         int eachCropPoint = 100;
         int eachExtraSec = 200;
@@ -847,14 +975,21 @@ public class Player extends MoveableObject implements Drawable {
         int timeScore;
         int finalScore;
 
+        // Points awarded for harvesting more than the required quota
         cropHarvestingScore = (this.numOfCropsHarvested - this.harvestQuota) * eachCropPoint;
+        // Points awarded for speed (remaining time until sunset)
         timeScore = (int) (this.sunsetCountdown - this.elapsedTime) * eachExtraSec;
+        // final score 
         finalScore = cropHarvestingScore + timeScore;
         
         return finalScore;
         }
 
 
+    /**
+     * Evaluates the player's final performance and returns a graphical badge.
+     * @return The TextureRegion for Bronze, Silver, or Gold badges.
+    */
     public TextureRegion badgesSystem(){
         int difference = this.numOfCropsHarvested - this.harvestQuota;
         if(this.scoringSystem() <= 35000){

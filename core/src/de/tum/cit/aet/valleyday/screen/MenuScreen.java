@@ -52,39 +52,6 @@ public class MenuScreen implements Screen {
 
         rebuild();
 
-        /* // Add a label as a title
-        table.add(new Label("Crop'n Run", game.getSkin(), "title")).padBottom(80).row();
-
-        // Create and add a button to go to the game screen
-        if(continueAfterLoading == true){
-        TextButton goToGameButton = new TextButton("Continue", game.getSkin());
-        table.add(goToGameButton).width(300).row();
-        goToGameButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.goToGame(); // Change to the game screen when button is pressed
-            }
-        });
-    }
-
-        /** Create and add a button to load Map from user's files 
-        * When clicked, this button triggers the system's native file chooser 
-        * to allow the user to select a map file (.properties). 
-        * The selected file is then parsed and used to initialize the game world.
-        */
-        
-/*         TextButton loadMapButton = new TextButton("Load Map", game.getSkin());
-        table.add(loadMapButton).width(300).row();
-        loadMapButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                 // open the desktop file chooser
-                game.loadMapFromChooser(); 
-                continueAfterLoading = true;
-                
-                
-            }
-        }); */ 
     }
 
 
@@ -193,8 +160,5 @@ public class MenuScreen implements Screen {
     @Override
     public void hide() {
     }
-
-
-    // hfeiufufffuhffwuffhnufhuenhfuefhuefheivnduhnefuehf eufefhfeujeoeuosjdc
 
 }

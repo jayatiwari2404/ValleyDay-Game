@@ -27,7 +27,8 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
- * It handles the game logic and rendering of the game elements.
+ * It manages the OrthographicCamera, coordinate transformations, and the 
+ * ordered rendering of all GameObjects from the GameMap.
  */
 public class GameScreen implements Screen {
 
@@ -62,10 +63,15 @@ public class GameScreen implements Screen {
         this.game = game;
         this.spriteBatch = game.getSpriteBatch();
         this.map = game.getMap();
+
+        // HUD handles UI overlays (Quota, Time, Score) independently of map movement.
         this.hud = new Hud(spriteBatch, game.getSkin().getFont("font"), game.getMap());
+
         // Create and configure the camera for the game view
         this.mapCamera = new OrthographicCamera();
         this.mapCamera.setToOrtho(false);
+
+        //Initialize the rain weather system
         this.rain = new Rain();    
     }
     
@@ -87,9 +93,11 @@ public class GameScreen implements Screen {
         // Cap frame time to 250ms to prevent spiral of death
         float frameTime = Math.min(deltaTime, 0.250f);
         
+        /*
+         * Logic updates
+        */
         // Update the map state
         map.tick(frameTime);
-        
         //update the state of the rain
         rain.tick(frameTime);
 
@@ -142,32 +150,31 @@ public class GameScreen implements Screen {
     }
 
     
-    
+    /**
+     * Renders all game entities in layers.
+     * Rendering order is crucial: Lower layers (Grass) must be drawn before 
+     * higher layers (Player, Fog) to ensure correct depth.
+    */
     private void renderMap() {
         // This configures the spriteBatch to use the camera's perspective when rendering
         spriteBatch.setProjectionMatrix(mapCamera.combined);
-        
         // Start drawing
         spriteBatch.begin();
         
-        // Render everything in the map here, in order from lowest to highest (later things appear on top)
-        // You may want to add a method to GameMap to return all the drawables in the correct order
-        /*for (Flowers flowers : map.getFlowers()) {
-            draw(spriteBatch, flowers);
-        }
-        draw(spriteBatch, map.getChest());
-        draw(spriteBatch, map.getPlayer());*/
 
-        //System.out.println("player render at : " + map.getPlayer().getX() + ", " + map.getPlayer().getY());
         //Render Grass
         for (Grass grass: map.getGrass()) {
             draw(spriteBatch, grass);
         }
 
+        //Render Wildlife
         for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
             draw(spriteBatch, wildlifeVisitor);
         }
 
+        /** 
+         * Render Obstacles
+        */
         for(Debris debris: map.getDebris()){
             draw(spriteBatch, debris);
         }
@@ -175,33 +182,53 @@ public class GameScreen implements Screen {
             draw(spriteBatch, fence);
         }
 
-        //null check : because exit will only exits after we clear the debris on it 
+        /** 
+         * Render Exit
+         * null check : because exit will only exits after we clear the debris on it 
+        */
         if(map.getExit() != null){
             draw (spriteBatch, map.getExit());
         }
 
+        //Render Collectibles 
         for(Collectibles collectible : map.getCollectibles()){
             draw(spriteBatch, collectible);
         }
+
+        //Render Crops
         for (Crops crop: map.getCrops()) {
             draw(spriteBatch, crop);
         }
 
+        /**
+         * Render Boss entity
+         * null check: because boss will only render when the spawn criteria is met:
+         * 
+        */ 
         if(map.getDemogorgan() != null){
             draw(spriteBatch, map.getDemogorgan());
         }
 
+        /**
+         * Render Hut hiding the Boss entity
+         * null check: because hut spawning is based on chance, and not guaranteed
+         */
         if(map.getHut() != null){
         draw(spriteBatch, map.getHut());
         }
 
+        /**
+         * Render Player
+         */
         draw (spriteBatch, map.getPlayer());
         
+        /**
+         * Render ScareCrow
+         * null check: becasue ScareCrow spawning is also based on chance, and not guaranteed.
+         */
         if(map.getScareCrow() != null) {
             draw(spriteBatch, map.getScareCrow());
         }
-
-
 
         //Render the fog at the end so nothing is visible to the player
         for (Fog fog: map.getFogOfWar()) {
@@ -209,8 +236,11 @@ public class GameScreen implements Screen {
         }
         
 
-
-        //Render the rain on the screen 
+        /**
+         * Render the rain on the screen 
+         * Toggles randomly for a period of 10 seconds per occurance
+         * Random occurance logic in the GameMap tick method (approx ln 500)
+        */
         if(map.isRaining() == true){
             this.rain.setRaining(true);
         }
@@ -291,5 +321,7 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
     }
+
+    
 
 }

@@ -65,7 +65,12 @@ public class GameMap {
     /** The Box2D world for physics simulation. */
     private final World world;
 
-    // primary entities
+
+
+    /** 
+     * primary entities 
+     * 
+    */ 
     private final Player player;
     private Exit exit;
     private Demogorgan demogorgan;
@@ -73,7 +78,12 @@ public class GameMap {
     private ScareCrow scareCrow;
     // private final Chest chest;
 
-    /*Arrays and lists of GameObjects to populate the map */
+
+
+    /**
+     *Arrays and lists of GameObjects to populate the map 
+     *
+    */
 
     // private final Flowers[][] flowers;
 
@@ -99,6 +109,9 @@ public class GameMap {
     private float rainTimer = 0;
     private final float maxRainTimer = 15;
     private boolean fogOfWarOff = true;
+    private boolean drought = false;
+    private float droughtTimer = 0;
+    private final float maxDroughtTImer = 15;
 
     /**
      * Initializes the GameMap by processing parsed data and setting up the world.
@@ -107,22 +120,7 @@ public class GameMap {
     */
 
     public GameMap(ValleyDayGame game, Map<Coordinate, Integer> parsedMap) {
-        /*
-         * this.game = game;
-         * this.world = new World(Vector2.Zero, true);
-         * // Create a player with initial position (1, 3)
-         * this.player = new Player(this.world, 1, 3);
-         * // Create a chest in the middle of the map
-         * this.chest = new Chest(world, 3, 3);
-         * // Create flowers in a 7x7 grid
-         * this.flowers = new Flowers[7][7];
-         * for (int i = 0; i < flowers.length; i++) {
-         * for (int j = 0; j < flowers[i].length; j++) {
-         * this.flowers[i][j] = new Flowers(i, j);
-         * }
-         * }
-        */
-
+        
         // Generate a Map with the parsedMap hashMap from MapLoader class
         this.game = game;
 
@@ -503,31 +501,60 @@ public class GameMap {
 
 
 
-
+        // global CropGrowthSpeed to optimize the changing of cropGrowthSpeed of crops
+        float globalCropGrowthSpeed = 1f; 
         /**
          * WEATHER SYSTEM (RAIN):
          * Increases crop growth speed during rain events and handles event timing.
          * The actual rain implementation is handled in the GameScreen 
          */
         // tick method for Rain and it's effect on the growth of the crops
-        if (this.raining == false) {
-            for (Crops crop : this.getCrops()) {
-                crop.setCropGrowthSpeed(1);
+        if (this.raining) {
+            globalCropGrowthSpeed = 2;
+            this.rainTimer += frameTime;
+            if (this.rainTimer >= this.maxRainTimer) {
+                this.raining = false;
             }
+        }
+        else if (!this.drought) {
+            //globalCropGrowthSpeed = 1;
             float random = MathUtils.random();
             if (random <= 0.0005) {
                 this.raining = true;
                 this.rainTimer = 0;
             }
         }
-        if (this.raining == true) {
-            for (Crops crop : this.getCrops()) {
-                crop.setCropGrowthSpeed(2);
+        
+        /**
+         * WEATHER SYSTEM(DROUGHT):
+         * decreases crop growth speed during drought events and handles event timing.
+         * 
+         */
+        if (this.drought) {
+            globalCropGrowthSpeed = 0.5f;
+            this.droughtTimer += frameTime;
+            if (this.droughtTimer >= this.maxDroughtTImer) {
+                this.drought = false;
             }
-            this.rainTimer += frameTime;
-            if (this.rainTimer >= this.maxRainTimer) {
-                this.raining = false;
+        }
+        else if (!this.raining) {
+            //globalCropGrowthSpeed = 1;
+            float random = MathUtils.random();
+            if (random <= 0.00025) {
+                this.drought = true;
+                this.droughtTimer = 0;
             }
+        }
+        
+        
+        //update toggleDrought for every grass
+        for (Grass grass : this.getGrass()) {
+            grass.getDroughtInfo(this);
+        }
+
+        //Update cropGrowthSpeed for all the crops
+        for (Crops crop : this.getCrops()) {
+            crop.setCropGrowthSpeed(globalCropGrowthSpeed);
         }
 
         /**
@@ -544,19 +571,15 @@ public class GameMap {
             }
         }
 
+        for (Crops crop : this.getCrops()) {
+            crop.setCropGrowthSpeed(globalCropGrowthSpeed);
+        }
+
         //update Box2D world by the frameTime
         doPhysicsStep(frameTime);
 
-        // calls removeCollectible method to collect collectibles when collision is
-        // detected
-        /*
-         * call after doPhysicsStep to ensure that any collisions detected during the
-         * current frame's physics simulation are handled immediately before the next
-         * frame is rendered.
-         * because box2d doesnt allow modification(such as removing objects) because it
-         * is locked during physics step
-         */
-        // this.getPlayer().removeCollectible(this);
+        
+        
     }
 
     /**
@@ -674,6 +697,16 @@ public class GameMap {
     public ScareCrow getScareCrow() {
         return scareCrow;
     }
+
+    public boolean isDrought() {
+        return drought;
+    }
+
+    public void setDrought(boolean drought) {
+        this.drought = drought;
+    }
+
+    
 
 
     /**

@@ -124,7 +124,8 @@ import de.tum.cit.aet.valleyday.texture.Textures;
     }
 
     /**
-     * Updates the crop's growth state based on elapsed time.
+     * Updates the crop's growth state based on elapsed time and 
+     * cropGrowthSpeed affected by Weather (eg: rain)
      * Growth stages and timings:
      * - SEED → SPROUT: 10 seconds
      * - SPROUT → MATURE: 10 seconds 
@@ -138,11 +139,22 @@ import de.tum.cit.aet.valleyday.texture.Textures;
         this.elapsedTime += frameTime;
         }
         else{
-            this.elapsedTime += frameTime *cropGrowthSpeed;
+            //no effect of rain on crop rotting time.
+            if (this.cropState != CropStates.ROTTEN) {
+                //crops grow faster when rain is active (cropGrowthSpeed increased from 1 to 2 because of rain)
+                this.elapsedTime += frameTime * cropGrowthSpeed;
+            }
+            else {
+                //Crops rot faster when there's a drought 
+                if (this.cropGrowthSpeed < 1) {
+                    //crops rot faster when there's a drought (cropGrowthSpeed decreased from 1 to 0.5 because of drought)
+                    this.elapsedTime += frameTime / cropGrowthSpeed;
+                }
+            }
         }
 
 
-        if (this.elapsedTime >= 10&& this.getCropState() == CropStates.SEED) {
+        if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SEED) {
             this.setCropState(CropStates.SPROUT);
             this.elapsedTime = 0;
         } else if (this.elapsedTime >= 10 && this.getCropState() == CropStates.SPROUT) {

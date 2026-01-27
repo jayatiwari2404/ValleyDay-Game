@@ -139,7 +139,6 @@ public class MapLoader {
                  * If a non-numeric character is found where a number was expected,
                  * we log the error but allow the loop to continue parsing other tiles.
                  */
-                //System.err.println("Skipping invalid line: " + currentLine);
                 Gdx.app.error("MapLoader", "Skipping invalid line : " + currentLine);
             }
             //// Advance to the next line

@@ -22,7 +22,14 @@ public class Grass implements Drawable {
     /** 
      * The fixed vertical grid coordinate for this tile.
     */
-    private final int y;    
+    private final int y;   
+
+    /**
+     * flag for changing grass texture when there's a drought
+     */
+    private boolean toggleDrought = false;
+    
+    
     
     /**
      * Constructs a Grass tile at a specific grid position.
@@ -42,7 +49,12 @@ public class Grass implements Drawable {
      */
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.GRASS;
+        if (!this.toggleDrought) {
+            return Textures.GRASS;
+        }
+        else {
+            return Textures.DROUGHT_GRASS;
+        }
     }
     
     /**
@@ -64,5 +76,16 @@ public class Grass implements Drawable {
     public float getY() {
         return y;
     }
+
+    /**
+     * is there a drought going on?
+     * plays in GameMap tick method continously to update 
+     * toggleDrought flag in grass and change texture accordingly.
+     * bonus 11;
+     */
+    public void getDroughtInfo(GameMap map) {
+        this.toggleDrought = map.isDrought();
+    }
+    
     
 }
