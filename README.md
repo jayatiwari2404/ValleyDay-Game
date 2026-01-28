@@ -15,8 +15,20 @@ Crop Life Cycle:-
 Crops progress through four distinct states. Note that only Mature crops count toward your quota.
 Seed: The initial planted state.
 Sprout: Early growth phase (10s from Seed for default crop).
-Mature: Ready for harvest (10s from Sprout for default crop). Warning: These attract wildlife!
+Mature: Ready for harvest (10s from Sprout for default crop). 
+Warning: These attract wildlife!
 Rotten: If not harvested within 60 seconds, the crop spoils.
+
+There are in total five Crops with distinct growth phase and harvestScore. Following are the crops we added:
+
+Crop Type	                  Growth Phase (Duration)	      Harvest Score
+Crop (Default)	                    10 Seconds	                1 Point
+Potatoes	                        15 Seconds	                2 Points
+Tomato	                            25 Seconds	                3 Points
+CornPlant	                        30 Seconds	                3 Points
+GoldenCrop	                        35 Seconds	                10 Points
+Pumpkin                             20 Seconds                  2 points
+
 
 Wildlife & AI:-
 Chickens: Wander randomly but will prioritize moving toward and destroying Mature crops.
@@ -27,6 +39,7 @@ coordinates directly.
 
 Environmental Effects:-
 Rain: Randomly triggers to double crop growth speed (2 times multiplier).
+Drought: Randomly triggers to reduce the crop growth speed
 Fog of War: adds fog throughout the map; cleared dynamically as the player explores (2-tile radius).
 Scarecrows: Act as a defensive boundary; wildlife will flee if they get within 3 tiles.
 
@@ -39,7 +52,7 @@ Watering Can: Consumable; restores all Rotten crops to Mature and resets their r
 Scoring & Badges:-
 Your final score is calculated at the Game Won Screen:
 Base Score: Points awarded for reaching the quota.
-Bonus Crops: +100 points for every crop harvested over the quota.
+Bonus Crops: +400 points for every crop harvested over the quota.
 Time Bonus: +200 points for every second remaining on the clock.
 
 Badges Awarded:-
@@ -95,6 +108,14 @@ git clone - https://go49lab@artemis.tum.de/git/ITP2526ITP2526PROJECTWORK/itp2526
 Navigate to the folder:
 
 Run the game using Gradle:
+
+
+In order for the code to run we need to make sure to do these changes:-
+For Mac - settings.mimeFilter = null; (In ValleyDayGame.java file)
+// uncomment the following line to run on macOS (In launch.json)
+//"vmArgs": "-XstartOnFirstThread"
+
+For Windows  - settings.mimeFilter = "Text/Plain"; (In ValleyDayGame.java file)
 
 
 

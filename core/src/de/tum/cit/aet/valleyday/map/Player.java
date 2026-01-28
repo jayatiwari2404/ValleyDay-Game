@@ -941,18 +941,24 @@ public class Player extends MoveableObject implements Drawable {
          * target tile is empty, we can plant a seed. 
          * We roll a random float to decide which specific crop to plant.
         */
-        else if (found == null) {
+         else if (found == null) {
             float random = MathUtils.random();
             Crops crop;
-            if (random < 0.3) {
+            if(random < 0.05){
+                crop = new GoldenCrop(map.getWorld(), targetX, targetY);
+            }
+            else if (random < 0.2) {
                  crop = new Pumpkin(map.getWorld(), targetX, targetY);
             }
-            else if(random >= 0.3 && random < 0.5){
+            else if(random >= 0.2 && random < 0.4){
                 crop = new Tomato(map.getWorld(), targetX, targetY);
 
             }
-            else if(random >= 0.5 && random < 0.7){
+            else if(random >= 0.4 && random < 0.6){
                 crop = new Potatoes(map.getWorld(), targetX, targetY);
+            }
+            else if (random >= 0.6 && random < 0.8) {
+                crop = new CornPlant(map.getWorld(), targetX, targetY);
             }
             else {
                  crop = new Crops(map.getWorld(), targetX, targetY);
@@ -963,8 +969,7 @@ public class Player extends MoveableObject implements Drawable {
             map.getGameObjects().add(crop);
             
         }
-    }
-
+        }
     
 
     /**
@@ -972,7 +977,7 @@ public class Player extends MoveableObject implements Drawable {
      * @return The final integer score.
      */
     public int scoringSystem(){
-        int eachCropPoint = 100;
+        int eachCropPoint = 400;
         int eachExtraSec = 200;
         int cropHarvestingScore;
         int timeScore;

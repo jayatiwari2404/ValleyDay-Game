@@ -89,6 +89,22 @@ public class Textures {
 
     public static final TextureRegion POTATOES_ROTTEN = SpriteSheet.CROPS.at(10, 4);
 
+    public static final TextureRegion CORN_SEED = SpriteSheet.CROPS.at(2, 31);
+
+    public static final TextureRegion CORN_SPROUTS = SpriteSheet.CROPS.at(3.5f, 31, 1, 1.5f);
+
+    public static final TextureRegion CORN_MATURE = SpriteSheet.CROPS.at(7, 31, 1, 2);
+
+    public static final TextureRegion CORN_ROTTEN = SpriteSheet.CROPS.at(9, 31, 1, 2);
+
+    public static final TextureRegion GOLDENCROP_SEED = SpriteSheet.CROPS.at(2, 22);
+
+    public static final TextureRegion GOLDENCROP_SPROUTS = SpriteSheet.CROPS.at(6, 22);
+
+    public static final TextureRegion GOLDENCROP_MATURE = SpriteSheet.CROPS.at(8, 22);
+
+    public static final TextureRegion GOLDENCROP_ROTTEN = SpriteSheet.CROPS.at(10, 22);
+
 
     
 

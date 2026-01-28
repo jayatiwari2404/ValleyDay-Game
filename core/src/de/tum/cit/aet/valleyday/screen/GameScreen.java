@@ -167,11 +167,6 @@ public class GameScreen implements Screen {
             draw(spriteBatch, grass);
         }
 
-        //Render Wildlife
-        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
-            draw(spriteBatch, wildlifeVisitor);
-        }
-
         /** 
          * Render Obstacles
         */
@@ -198,6 +193,11 @@ public class GameScreen implements Screen {
         //Render Crops
         for (Crops crop: map.getCrops()) {
             draw(spriteBatch, crop);
+        }
+
+        //Render Wildlife
+        for (WildlifeVisitors wildlifeVisitor: map.getWildlife()){
+            draw(spriteBatch, wildlifeVisitor);
         }
 
         /**

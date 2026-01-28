@@ -4,6 +4,8 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 
+import de.tum.cit.aet.valleyday.audio.SoundEffects;
+
 /**
  * WildlifeVisitors serves as the base class for non-player entities with autonomous movement.
  * Implements a simple "Wander" behavior using randomized velocities and timers.
@@ -143,6 +145,7 @@ public abstract class WildlifeVisitors extends MoveableObject {
         */
         if (this.destroyCrop == true) {
             this.destroyCropTimer = DESTROY_CROP_DURATION;
+            SoundEffects.HARVEST.play();
             this.destroyCrop = false;
         }
         //Wildlife destroy crop timer

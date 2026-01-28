@@ -67,16 +67,15 @@ public class Tomato extends Crops{
      */
     @Override
     public void tick(float frameTime) {
-        float updatedTime;
         /** 
          * Weather Influence:
          * Growth is multiplied by the map's current growth speed (e.g., Rain effects).
         */
-        if(this.getCropGrowthSpeed() == 1){
-        updatedTime = this.getElapsedTime() + frameTime;
+    if(this.getCropGrowthSpeed() == 1){
+            this.elapsedTime += frameTime;
         }
         else{
-            updatedTime = this.getElapsedTime() + frameTime *getCropGrowthSpeed();
+            this.elapsedTime += frameTime * getCropGrowthSpeed();
         }
 
 
